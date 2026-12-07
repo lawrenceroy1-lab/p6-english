@@ -48,6 +48,8 @@ def walk(x):
 
 
 def check_all(unit, bank, root):
+    from learn_pics import apply as add_learn_pics
+    add_learn_pics(unit, root)
     errors = []
     for en, th in TH.items():
         if not numbers_ok(en, th):

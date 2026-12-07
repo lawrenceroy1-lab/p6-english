@@ -383,7 +383,7 @@ button.say:hover { background: var(--teach-bg); }
 .learn-card b, .key { color: #C62828; }
 .learn-card .k2 { color: #1565C0; font-weight: 900; }
 .learn-card .k3 { color: #2E7D32; font-weight: 900; }
-img.limg { display: block; max-width: 260px; width: 100%; margin: 8px auto; border-radius: 14px; }
+img.limg { display: block; max-width: 420px; width: 100%; margin: 8px auto; border-radius: 14px; }
 .exlist { margin-top: 10px; display: grid; gap: 8px; }
 .exline { display: flex; gap: 10px; align-items: flex-start; background: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 700; }
 .tscroll { overflow-x: auto; }
