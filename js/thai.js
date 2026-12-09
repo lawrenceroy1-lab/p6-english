@@ -12,9 +12,9 @@ async function loadThai(uid) {
 }
 
 function thOf(s) { const t = thaiOn() && s ? (TH_DICT[s] || "") : ""; return t === s ? "" : t; }   // no repeat when Thai = English
-function tb(s) { if (!s) return ""; const t = thOf(s); return t ? `${s}<span class="th">${t}</span>` : s; }   // text + Thai line
-function U(en, th) { return thaiOn() ? `${en}<span class="th">${th}</span>` : en; }                        // buttons and headings
+function tb(s, display = s) { if (!s) return ""; const t = thOf(s); return t ? `${display}<span class="th" lang="th">${t}</span>` : display; }   // text + Thai line
+function U(en, th) { return thaiOn() ? `${en}<span class="th" lang="th">${th}</span>` : en; }                        // buttons and headings
 
 function thaiSwitch() {
-  return `<button class="ubtn thsw ${thaiOn() ? "on" : ""}" id="thSw" title="Thai on or off">🇹🇭 ไทย ${thaiOn() ? "✓" : "✗"}</button>`;
+  return `<button class="ubtn thsw ${thaiOn() ? "on" : ""}" id="thSw" aria-pressed="${thaiOn()}" title="Thai on or off">🇹🇭 ไทย ${thaiOn() ? "✓" : "✗"}</button>`;
 }

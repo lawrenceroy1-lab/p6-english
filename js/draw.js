@@ -1,7 +1,7 @@
 // Draw on the page (for the smart board): pen, colours, eraser, clear. Works with mouse, finger and pen.
 (() => {
   const css = `
-  .dp-btn { position: fixed; right: 14px; bottom: 14px; z-index: 80; background: #0D2B6B; color: #fff; border: 0; border-radius: 999px; padding: 12px 18px; font: inherit; font-weight: 900; font-size: 18px; box-shadow: 0 4px 12px rgba(0,0,0,.25); cursor: pointer; }
+  .dp-btn { background: transparent; color: #fff; border: 2px solid #95a8d3; border-radius: 999px; padding: 6px 12px; min-height: 44px; font: inherit; font-weight: 900; font-size: 16px; cursor: pointer; }
   .dp-canvas { position: fixed; inset: 0; z-index: 70; touch-action: none; cursor: crosshair; display: none; }
   .dp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 81; display: none; gap: 6px; background: #fff; border: 3px solid #0D2B6B; border-radius: 16px; padding: 6px 8px; box-shadow: 0 4px 14px rgba(0,0,0,.25); flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
   .dp-bar button { border: 2px solid #dfe5ef; background: #fff; border-radius: 10px; min-width: 40px; height: 40px; font: inherit; font-weight: 900; font-size: 16px; cursor: pointer; }
@@ -22,7 +22,8 @@
   bar.innerHTML = COLORS.map((c, i) => `<button data-c="${c}" class="${i === 0 ? "on" : ""}" title="Pen"><span class="dp-dot" style="background:${c}"></span></button>`).join("")
     + `<button data-w="4" title="Thin">✒️</button><button data-w="9" class="on" title="Thick">🖍️</button>`
     + `<button data-e="1" title="Eraser">🧽</button><button data-pass="1" title="Click buttons on the page, keep the writing">👆 Click page</button><button data-clear="1" title="Clear all">🧹 Clear</button><button data-close="1" title="Stop drawing">✖ Close</button>`;
-  document.body.append(cv, bar, btn);
+  (document.querySelector(".topbar") || document.body).append(btn);
+  document.body.append(cv, bar);
 
   const ctx = cv.getContext("2d");
   let color = COLORS[0], width = 9, erase = false, down = false, last = null;

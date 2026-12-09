@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>P.6 English with T. Roy</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=2026120901">
 </head>
 <body>
 <header class="topbar">
@@ -22,14 +22,19 @@
   <div class="unit-grid" id="units"></div>
   <p class="footer">Made by T. Roy for class 6/1 · Book: Explore Our World 6 (2nd edition)</p>
 </main>
-<script src="js/config.js?v=20"></script>
-<script src="js/common.js?v=20"></script>
-<script src="js/thai.js?v=20"></script>
-<script src="js/draw.js?v=20"></script>
+<script src="js/config.js?v=2026120901"></script>
+<script src="js/common.js?v=2026120901"></script>
+<script src="js/thai.js?v=2026120901"></script>
+<script src="js/draw.js?v=2026120901"></script>
 <script>
+  const covers = {
+    "05": "u5-welcome", "06": "u6-welcome", "07": "u7-welcome", "08": "u8-welcome"
+  };
   const card = (u, isUnit) => `
     <a class="unit-card ${u.ready ? "" : "soon"}" href="unit.html?u=${u.id}">
-      <div class="icon">${u.icon}</div>
+      ${covers[u.id]
+        ? `<img class="unit-cover" src="img/learn/${covers[u.id]}.jpg" alt="" width="800" height="800" loading="lazy" decoding="async">`
+        : `<div class="icon" aria-hidden="true">${u.icon}</div>`}
       <div class="num">${isUnit ? "UNIT " + Number(u.id) : "EXTRA"}</div>
       <h2>${u.title}</h2>
       ${u.pages ? `<div class="pg">📖 ${u.pages}</div>` : `<div class="pg">📖 Back of the book</div>`}

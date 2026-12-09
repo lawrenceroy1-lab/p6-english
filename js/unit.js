@@ -67,9 +67,22 @@ function renderTabs() {
   };
   const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
   document.querySelectorAll(".ubtn[data-m]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = b.dataset.m; renderTabs(); go(); });
-  document.getElementById("tabs").innerHTML = DATA.sections.map((s, i) =>
-    `<button class="tab ${!mode && i === secIdx ? "on" : ""}" data-i="${i}">${esc(s.short || s.title)}${thOf(s.short || s.title) ? `<span class="th">${thOf(s.short || s.title)}</span>` : ""}</button>`).join("");
-  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; secIdx = +b.dataset.i; act = firstAct(); renderTabs(); go(); });
+  const lessons = document.getElementById("tabs");
+  lessons.innerHTML = `<label class="lesson-select"><span>${U("Choose a lesson", "เลือกบทเรียน")}</span>
+    <select id="lessonSelect">${DATA.sections.map((s, i) => {
+      const title = s.short || s.title, thai = thOf(title);
+      return `<option value="${i}"${!mode && i === secIdx ? " selected" : ""}>${i + 1}. ${esc(title)}${thai ? " · " + esc(thai) : ""}</option>`;
+    }).join("")}${mode ? `<option value="" selected disabled>${thaiOn() ? "เลือกบทเรียน" : "Choose a lesson"}</option>` : ""}</select></label>
+    <div class="lesson-buttons">${DATA.sections.map((s, i) =>
+      `<button class="tab ${!mode && i === secIdx ? "on" : ""}" aria-pressed="${!mode && i === secIdx}" data-i="${i}">${esc(s.short || s.title)}${thOf(s.short || s.title) ? `<span class="th" lang="th">${thOf(s.short || s.title)}</span>` : ""}</button>`).join("")}</div>`;
+  const select = document.getElementById("lessonSelect");
+  function openLesson(i, mobile) {
+    if (!leaveOk()) { select.value = mode ? "" : secIdx; return; }
+    mode = ""; secIdx = i; act = firstAct(); renderTabs(); go();
+    (mobile ? document.getElementById("lessonSelect") : lessons.querySelector(".tab.on")).focus({ preventScroll: true });
+  }
+  select.onchange = () => openLesson(+select.value, true);
+  lessons.querySelectorAll(".tab").forEach(b => b.onclick = () => openLesson(+b.dataset.i, false));
   const acts = document.getElementById("acts");
   acts.style.display = mode ? "none" : "";
   const sec = DATA.sections[secIdx];
@@ -77,7 +90,7 @@ function renderTabs() {
   if (!list.some(a => a.id === act)) act = list[0].id;
   const seen = new Set(store.get(`seen_${UNIT_ID}`, []));
   acts.innerHTML = list.map(a =>
-    `<button class="act ${a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}"><span class="e">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
+    `<button class="act ${a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}" aria-pressed="${a.id === act}"><span class="e" aria-hidden="true">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
   document.querySelectorAll(".act").forEach(b => b.onclick = () => { act = b.dataset.a; renderTabs(); go(); });
 }
 function firstAct() { return ACTS.find(a => a.has(DATA.sections[secIdx])).id; }
@@ -96,7 +109,7 @@ function go(first) {
     ({ learn: Learn, words: Words, book: s => Exercises(s, "book"), wb: s => Exercises(s, "wb"), speak: Speak, spell: Spell,
        flash: Flash, match: Match, sort: Sort, build: Build, quiz: Quiz, battle: Battle })[act](sec);
   }
-  if (!first) window.scrollTo({ top: document.getElementById("unitBar").offsetTop - 10, behavior: "smooth" });
+  if (!first) window.scrollTo({ top: document.getElementById("unitBar").offsetTop - 10, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 }
 
 // "Next activity" button at the end of an activity (and "Next lesson" at the end of a lesson)
@@ -127,14 +140,22 @@ function header(sec, title, extra) {
 const plain = h => String(h || "").replace(/<span class="th">.*?<\/span>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const short = (h, n = 46) => { const t = plain(h); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
 function sideList(title, names, cur, marks) {
-  return `<nav class="sidelist no-print" aria-label="${esc(plain(title))}"><h3>${title}</h3>${names.map((nm, k) =>
-    `<button class="${k === cur ? "on" : ""}" data-j="${k}"><span class="n">${k + 1}</span><span>${esc(nm)}${marks && marks[k] ? " " + marks[k] : ""}</span></button>`).join("")}</nav>`;
+  return `<div class="card-navigation no-print">
+    <label class="card-select"><span>${title}</span><select class="jump-select">${names.map((nm, k) =>
+      `<option value="${k}"${k === cur ? " selected" : ""}>${k + 1}. ${esc(nm)}${marks && marks[k] ? " " + marks[k] : ""}</option>`).join("")}</select></label>
+    <nav class="sidelist" aria-label="${esc(plain(title))}"><h3>${title}</h3>${names.map((nm, k) =>
+    `<button class="${k === cur ? "on" : ""}" data-j="${k}"${k === cur ? ' aria-current="true"' : ""}><span class="n">${k + 1}</span><span>${esc(nm)}${marks && marks[k] ? " " + marks[k] : ""}</span></button>`).join("")}</nav></div>`;
 }
-function withSide(main, side) { return `<div class="with-side"><div class="side-main">${main}</div>${side}</div>`; }
+function withSide(main, side) { return `<div class="with-side">${side}<div class="side-main">${main}</div></div>`; }
 function onJump(f) {
   view().querySelectorAll(".sidelist button").forEach(b => b.onclick = () => { f(+b.dataset.j); });
+  const select = view().querySelector(".jump-select");
+  if (select) select.onchange = () => {
+    f(+select.value);
+    view().querySelector(".jump-select")?.focus({ preventScroll: true });
+  };
   const on = view().querySelector(".sidelist button.on");
-  if (on && on.parentElement.scrollHeight > on.parentElement.clientHeight) on.parentElement.scrollTop = on.offsetTop - 80;
+  if (on && on.parentElement.scrollHeight > on.parentElement.clientHeight) on.parentElement.scrollTop = Math.max(0, on.offsetTop - 80);
 }
 function backNext(i, n, ids) {
   return `<div class="btnrow">
@@ -184,7 +205,7 @@ function Words(sec) {
           <div class="wpos">${esc(w.pos)}</div>
           ${thaiOn() ? `<div class="wth">🇹🇭 ${esc(w.th)}</div>` : ""}
           <div class="wdef">${tb(w.def)}</div>
-          <div class="wex">${sayBtns(w.ex)} <span>${tb(w.ex.replace(new RegExp(`\\b(${w.hl || w.w})\\b`, "i"), "<b>$1</b>"))}</span></div>
+          <div class="wex">${sayBtns(w.ex)} <span>${tb(w.ex, w.ex.replace(new RegExp(`\\b(${w.hl || w.w})\\b`, "i"), "<b>$1</b>"))}</span></div>
         </div>
       </div>
       ${backNext(i, ws.length, ["wp", "wn"])}

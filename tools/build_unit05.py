@@ -31,7 +31,7 @@ def W(w, pos, th, d, dth, ex, exth, img=None, emoji=None, hl=None):
     T(ex, exth)
     out = {"w": w, "pos": pos, "th": th, "def": d, "ex": ex}
     if img:
-        out["img"] = IMG + img + ".jpg"
+        out["img"] = img if img.startswith("img/") else IMG + img + ".jpg"
     if emoji:
         out["emoji"] = emoji
     if hl:
@@ -489,7 +489,7 @@ v2_words = [
     W("a life jacket", "noun", "เสื้อชูชีพ", "a jacket that helps you float in water", "เสื้อที่ช่วยให้ลอยน้ำได้",
       "Wear a life jacket on a boat.", "สวมเสื้อชูชีพเมื่ออยู่บนเรือ", "life-jacket", hl="life jacket"),
     W("protect", "verb", "ปกป้อง", "to keep someone safe from danger", "ทำให้ปลอดภัยจากอันตราย",
-      "A helmet will protect your head.", "หมวกกันน็อกจะปกป้องศีรษะของนักเรียน", emoji="🛡️"),
+      "A helmet will protect your head.", "หมวกกันน็อกจะปกป้องศีรษะของนักเรียน", img="img/learn/u5-safety.jpg"),
 ]
 vocab2 = {
     "id": "vocab2", "title": T("Vocabulary 2: Safety Equipment", "คำศัพท์ 2: อุปกรณ์ความปลอดภัย"), "short": T("Vocabulary 2", "คำศัพท์ 2"),

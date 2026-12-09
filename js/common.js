@@ -287,7 +287,7 @@ function say(text, slow) {
 // Two small buttons: normal speed and slow. data-say holds the text.
 function sayBtns(text) {
   const t = esc(String(text).replace(/<[^>]+>/g, " "));
-  return `<span class="saybtns no-print"><button class="say" data-say="${t}" title="Listen">🔊</button><button class="say slow" data-say="${t}" data-slow="1" title="Listen slowly">🐢</button></span>`;
+  return `<span class="saybtns no-print"><button class="say" data-say="${t}" title="Listen" aria-label="Listen">🔊</button><button class="say slow" data-say="${t}" data-slow="1" title="Listen slowly" aria-label="Listen slowly">🐢</button></span>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".say");
