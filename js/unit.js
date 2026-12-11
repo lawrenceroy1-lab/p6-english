@@ -56,6 +56,7 @@ window.addEventListener("hashchange", () => { if (DATA && !window.TEST_RUNNING) 
 function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}`); }
 
 function renderTabs() {
+  document.getElementById("allUnitsLink").innerHTML = U("← Back to all units", "กลับไปทุกหน่วยการเรียนรู้");
   document.getElementById("unitBar").innerHTML = `
     <button class="ubtn practice ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
     <button class="ubtn test ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
@@ -532,7 +533,10 @@ function Build(sec) {
     const parts = target.split("|").map(s => s.trim());
     let pool = shuffle(parts.map((p, k) => ({ p, k })));
     while (parts.length > 1 && pool.every((x, j) => x.k === j)) pool = shuffle(pool);
+    const startingPool = [...pool];
+    const history = [];
     let line = [], checks = 0, done = false;
+    const remember = () => history.push({ pool: [...pool], line: [...line] });
     const full = parts.join(" ");
     function draw(msg) {
       view().innerHTML = `<div class="panel">${header(sec, T)}
@@ -540,13 +544,25 @@ function Build(sec) {
         <p class="tapnote">${U("Tap the cards to make a sentence. Tap a card in the line to take it back.", "แตะบัตรเพื่อเรียงประโยค แตะบัตรในแถวเพื่อนำกลับ")}</p>
         <div class="build-line ${done ? "done" : ""}">${line.map((x, j) => `<button class="btile in" data-j="${j}">${esc(x.p)}</button>`).join("") || "&nbsp;"}</div>
         <div class="build-pool">${pool.map((x, j) => `<button class="btile" data-j="${j}">${esc(x.p)}</button>`).join("")}</div>
+        ${!done ? `<div class="build-controls">
+          <button class="btile" id="bUndo" ${history.length ? "" : "disabled"}>${U("Undo", "ย้อนหนึ่งขั้น")}</button>
+          <button class="btile" id="bReset" ${line.length ? "" : "disabled"}>${U("Reset tiles", "จัดบัตรใหม่")}</button>
+        </div>` : ""}
         <div id="bFb">${msg || ""}</div>
         <div class="btnrow">${done ? `<button class="bigbtn" id="bN">${i < list.length - 1 ? U("Next ➡", "ถัดไป") : U("See my score 🏁", "ดูคะแนน")}</button>`
           : `<button class="bigbtn green" id="bC" ${pool.length ? "disabled" : ""}>${U("Check ✔", "ตรวจ")}</button>${checks ? `<button class="bigbtn grey" id="bS">${U("👀 Show answer", "ดูคำตอบ")}</button>` : ""}`}</div></div>`;
       if (!done) {
-        view().querySelectorAll(".build-pool .btile").forEach(b => b.onclick = () => { line.push(pool.splice(+b.dataset.j, 1)[0]); draw(); });
-        view().querySelectorAll(".build-line .btile").forEach(b => b.onclick = () => { pool.push(line.splice(+b.dataset.j, 1)[0]); draw(); });
+        view().querySelectorAll(".build-pool .btile").forEach(b => b.onclick = () => { remember(); line.push(pool.splice(+b.dataset.j, 1)[0]); draw(); });
+        view().querySelectorAll(".build-line .btile").forEach(b => b.onclick = () => { remember(); pool.push(line.splice(+b.dataset.j, 1)[0]); draw(); });
       }
+      on("bUndo", () => {
+        const last = history.pop();
+        if (last) { pool = last.pool; line = last.line; draw(); document.getElementById("bUndo").focus(); }
+      });
+      on("bReset", () => {
+        remember(); pool = [...startingPool]; line = []; draw();
+        document.getElementById("bUndo").focus();
+      });
       on("bC", () => {
         checks++;
         const ok = line.map(x => x.p).join(" ") === full;

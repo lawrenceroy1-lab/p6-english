@@ -516,3 +516,13 @@ button.say { min-width: 44px; min-height: 44px; }
 }
 
 .unit-cover { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: contain; background: #f9fbff; border-radius: 12px; margin: 0 0 12px; }
+
+/* A clear route back to lessons and a reversible sentence-building workspace. */
+#units { scroll-margin-top: 16px; }
+.unit-return { padding-top: 12px; }
+.unit-return a { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 12px; background: #fff; color: var(--title); text-decoration: none; font-size: .82em; font-weight: 800; }
+.unit-return a .th { font-size: .82em; margin: 0; }
+.unit-return a:hover { border-color: var(--teach-ink); }
+.build-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+.build-controls .btile { min-height: 44px; background: #fff; border-color: var(--line); font-size: .78em; }
+.build-controls .btile:disabled { color: #64748b; background: #f1f5f9; box-shadow: none; cursor: not-allowed; }
