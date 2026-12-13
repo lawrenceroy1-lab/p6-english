@@ -15,14 +15,19 @@
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   const btn = document.createElement("button");
-  btn.className = "dp-btn no-print"; btn.textContent = "✏️ Draw"; btn.title = "Write on the page";
+  btn.className = "dp-btn no-print"; btn.textContent = "✏️ Draw / วาด"; btn.title = "Write on the page";
   const cv = document.createElement("canvas"); cv.className = "dp-canvas";
   const bar = document.createElement("div"); bar.className = "dp-bar";
   const COLORS = ["#E53935", "#1E88E5", "#1f2a44", "#2E7D32", "#FB8C00"];
   bar.innerHTML = COLORS.map((c, i) => `<button data-c="${c}" class="${i === 0 ? "on" : ""}" title="Pen"><span class="dp-dot" style="background:${c}"></span></button>`).join("")
     + `<button data-w="4" title="Thin">✒️</button><button data-w="9" class="on" title="Thick">🖍️</button>`
     + `<button data-e="1" title="Eraser">🧽</button><button data-pass="1" title="Click buttons on the page, keep the writing">👆 Click page</button><button data-clear="1" title="Clear all">🧹 Clear</button><button data-close="1" title="Stop drawing">✖ Close</button>`;
-  (document.querySelector(".topbar") || document.body).append(btn);
+  const launch = document.createElement("div");
+  launch.className = "dp-launch no-print";
+  launch.append(btn);
+  const practice = document.getElementById("view");
+  if (practice) practice.before(launch);
+  else document.body.append(launch);
   document.body.append(cv, bar);
 
   const ctx = cv.getContext("2d");

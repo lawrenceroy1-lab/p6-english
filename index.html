@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-subject="english" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,38 +8,36 @@
 <title>P.6 English with T. Roy</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>">
 <link rel="stylesheet" href="css/style.css?v=2026121301">
-<link rel="stylesheet" href="css/apple.css?v=2026121301">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Thai:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/roy.css?v=1">
+<script src="js/season.js?v=1"></script>
 </head>
 <body class="home">
 <header class="topbar">
-  <a class="brand" href="index.html"><span class="logo" aria-hidden="true">EN</span>P.6 English with T. Roy</a>
+  <a class="brand" href="index.html"><span class="logo" aria-hidden="true">💬</span>P.6 English <span class="by">with T. Roy</span></a>
   <div id="studentBar"></div>
 </header>
-<main class="home-main">
-  <section class="a-hero reveal">
-    <p class="a-eyebrow">English Communication · Class 6/1</p>
-    <h1>Explore Our World.</h1>
+<main class="r-home">
+  <section class="r-hero">
+    <p class="r-eyebrow">English Communication · Class 6/1</p>
+    <h1>Explore Our World.<span class="th" lang="th">ภาษาอังกฤษ ป.6</span></h1>
     <p class="sub">Learn new words. Read, speak and play. Then show what you know in the Unit Test.</p>
-    <div class="a-ctas" id="heroCtas"></div>
+    <div class="r-ctas" id="heroCtas"></div>
   </section>
-
-  <div class="a-strip reveal" id="strip"></div>
-
-  <div class="a-grid" id="units" tabindex="-1"></div>
-
-  <section class="a-dark reveal">
+  <div class="r-sec"><h2 id="all-units">All units<span class="th" lang="th">ทุกหน่วยการเรียนรู้</span></h2></div>
+  <div class="r-grid" id="units" tabindex="-1"></div>
+  <section class="r-dark">
     <div class="trophy" aria-hidden="true">🏅</div>
-    <h2>Who is on top?</h2>
+    <h2>Who is on top?<span class="th" lang="th">ใครได้คะแนนสูงสุด</span></h2>
     <p>Every right answer in your best Unit Test gets you 10 points.</p>
-    <div class="a-ctas"><a class="a-pill" id="boardBtn" href="leaderboard.html">Leaderboard</a></div>
+    <div class="r-ctas"><a class="r-pill" id="boardBtn" href="leaderboard.html">Leaderboard</a></div>
   </section>
-
-  <p class="a-foot">Made by T. Roy for class 6/1 · Book: Explore Our World 6 (2nd edition). Read the full texts in your book 📖</p>
 </main>
+<p class="r-foot">Made by T. Roy for class 6/1 · Book: Explore Our World 6 (2nd edition). Read the full texts in your book · For educational purposes only</p>
 <script src="js/config.js?v=2026121301"></script>
 <script src="js/common.js?v=2026121301"></script>
 <script src="js/thai.js?v=2026121301"></script>
-<script src="js/draw.js?v=2026121301"></script>
 <script>
   // Pictures and short lines for each unit (the unit list itself is in js/config.js).
   const LOOK = {
@@ -51,44 +49,30 @@
     "verbs":  { emoji: "📚", line: "go, went. eat, ate. All the irregular verbs in one place." }
   };
 
-  document.getElementById("heroCtas").innerHTML =
-    `<a class="a-pill" href="#units">${U("Start learning", "เริ่มเรียน")}</a>` +
-    `<a class="more" href="leaderboard.html">Leaderboard</a>`;
+  document.getElementById("heroCtas").innerHTML = `<a class="r-pill" href="#all-units">${U("Start learning", "เริ่มเรียน")}</a>`;
   document.getElementById("boardBtn").innerHTML = U("Leaderboard", "อันดับคะแนน");
 
-  const ready = UNITS.filter(u => u.ready);
-  document.getElementById("strip").innerHTML = ready.map(u =>
-    `<a href="unit.html?u=${u.id}" aria-label="Unit ${Number(u.id)}: ${esc(u.title)}"><img src="img/learn/${LOOK[u.id].pic}.jpg" alt="" width="230" height="230" decoding="async"></a>`).join("");
-
-  const tile = (u, i, isUnit) => {
+  const tile = (u, isUnit) => {
     const look = LOOK[u.id] || {};
     const best = store.get("testBest_" + u.id, null);
-    const shade = Math.floor(i / 2) % 2 === 0 ? (i % 2 ? "white" : "") : (i % 2 ? "" : "white");
     return `
-    <section class="a-tile ${shade} reveal">
-      <p class="a-num">${isUnit ? "Unit " + Number(u.id) : "Extra"}</p>
+    <article class="r-card ${u.ready ? "" : "soon"}">
+      ${look.pic
+        ? `<a class="r-pic" href="unit.html?u=${u.id}" tabindex="-1" aria-hidden="true"><img src="img/learn/${look.pic}.jpg" alt="" width="800" height="450" loading="lazy" decoding="async"></a>`
+        : `<div class="r-icon" aria-hidden="true">${look.emoji || u.icon}</div>`}
+      <p class="r-num">${isUnit ? "Unit " + Number(u.id) : "Extra"}</p>
       <h2>${esc(u.title)}</h2>
-      <p class="tag">${esc(look.line || "")}</p>
-      <div class="pg">📖 ${esc(u.pages || "Back of the book")}</div>
-      ${best ? `<div class="best">🏅 Best test: ${best.score} / ${best.total}</div>` : ""}
-      ${u.ready ? `<div class="a-ctas">
-        <a class="a-pill" href="unit.html?u=${u.id}">${U("Learn", "เรียนรู้")}</a>
-        <a class="a-pill ghost" href="unit.html?u=${u.id}#m=test">${U("Unit Test", "แบบทดสอบ")}</a>
-      </div>` : `<div class="a-ctas"><span class="pg">Coming soon</span></div>`}
-      <div class="pic">${look.pic
-        ? `<img src="img/learn/${look.pic}.jpg" alt="" width="800" height="800" loading="lazy" decoding="async">`
-        : `<div class="emoji" aria-hidden="true">${look.emoji || u.icon}</div>`}</div>
-    </section>`;
+      <p class="r-line">${esc(look.line || "")}</p>
+      <div class="r-pg">📖 ${esc(u.pages || "Back of the book")}</div>
+      ${best ? `<div class="r-best">🏅 Best test: ${best.score} / ${best.total}</div>` : ""}
+      ${u.ready ? `<div class="r-ctas">
+        <a class="r-pill" href="unit.html?u=${u.id}">${U("Learn", "เรียนรู้")}</a>
+        <a class="r-pill ghost" href="unit.html?u=${u.id}#m=test">${U("Unit Test", "แบบทดสอบ")}</a>
+      </div>` : `<p class="r-soon">Coming soon</p>`}
+    </article>`;
   };
   document.getElementById("units").innerHTML =
-    UNITS.map((u, i) => tile(u, i, true)).join("") +
-    EXTRAS.map((u, i) => tile(u, UNITS.length + i, false)).join("");
-
-  // Fade sections in as they scroll into view (everything shows at once if the browser can't do this).
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-  } else document.documentElement.classList.add("no-io");
+    UNITS.map(u => tile(u, true)).join("") + EXTRAS.map(u => tile(u, false)).join("");
 
   askName(false);
 </script>

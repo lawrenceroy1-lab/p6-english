@@ -56,7 +56,6 @@ window.addEventListener("hashchange", () => { if (DATA && !window.TEST_RUNNING) 
 function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}`); }
 
 function renderTabs() {
-  document.getElementById("allUnitsLink").innerHTML = U("← Back to all units", "กลับไปทุกหน่วยการเรียนรู้");
   document.getElementById("unitBar").innerHTML = `
     <button class="ubtn practice ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
     <button class="ubtn test ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
@@ -93,6 +92,18 @@ function renderTabs() {
   acts.innerHTML = list.map(a =>
     `<button class="act ${a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}" aria-pressed="${a.id === act}"><span class="e" aria-hidden="true">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
   document.querySelectorAll(".act").forEach(b => b.onclick = () => { act = b.dataset.a; renderTabs(); go(); });
+  renderBackBars();
+}
+// The same two back buttons as every T. Roy site, at the top and the bottom of the page:
+// "Back to all units" (home page) always, "Back to unit" (first activity of the first lesson) when you are inside the unit.
+function renderBackBars() {
+  const inside = !!mode || secIdx !== 0 || act !== firstAct();
+  const bar = bottom => `<div class="backbar no-print${bottom ? " bottom" : ""}"><a class="backbtn" href="index.html#all-units" data-main>⬅ ${U("Back to all units", "กลับไปทุกหน่วย")}</a>${inside ? `<button class="backbtn unit" data-unit>⬅ ${U("Back to unit", "กลับหน้าบทเรียน")}</button>` : ""}</div>`;
+  document.getElementById("backTop").innerHTML = bar(false);
+  document.getElementById("backBottom").innerHTML = bar(true);
+  const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
+  document.querySelectorAll("[data-main]").forEach(a => a.onclick = e => { if (!leaveOk()) e.preventDefault(); });
+  document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; secIdx = 0; act = firstAct(); renderTabs(); go(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 }
 function firstAct() { return ACTS.find(a => a.has(DATA.sections[secIdx])).id; }
 function actList() { return ACTS.filter(a => a.has(DATA.sections[secIdx])); }
