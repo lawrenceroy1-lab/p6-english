@@ -1,0 +1,61 @@
+{
+ "subject": "health",
+ "units": {
+  "01": {
+   "title": [
+    "Ourselves",
+    "ตัวเรา"
+   ],
+   "tasks": [
+    {
+     "id": "respiratory",
+     "sec": [
+      "Respiratory System",
+      "ระบบหายใจ"
+     ],
+     "page": "Book p.1 to 17",
+     "title": [
+      "The respiratory system",
+      "ระบบหายใจ"
+     ],
+     "prompt": [
+      "Draw the respiratory system and show the way air goes in.",
+      "วาดระบบหายใจและแสดงทางที่อากาศเข้าสู่ร่างกาย"
+     ],
+     "labels": [
+      "nose",
+      "trachea",
+      "bronchi",
+      "lungs",
+      "diaphragm"
+     ],
+     "sample": "img/drawit/health-respiratory.jpg",
+     "steps": [
+      [
+       "Draw the outline of a head and chest.",
+       "วาดโครงศีรษะและหน้าอก"
+      ],
+      [
+       "Draw the nose and a tube going down: the trachea.",
+       "วาดจมูกและท่อที่ลงมา: หลอดลม"
+      ],
+      [
+       "Split the tube into 2 bronchi.",
+       "แยกท่อเป็นหลอดลมใหญ่ 2 ข้าง"
+      ],
+      [
+       "Draw 2 big lungs and the diaphragm under them.",
+       "วาดปอด 2 ข้าง และกะบังลมด้านล่าง"
+      ],
+      [
+       "Draw blue arrows for air coming in. Label the parts.",
+       "วาดลูกศรสีฟ้าแสดงอากาศเข้า แล้วเขียนป้ายชื่อ"
+      ]
+     ],
+     "grid": false,
+     "mode": "draw"
+    }
+   ]
+  }
+ }
+}
