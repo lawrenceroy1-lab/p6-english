@@ -54,6 +54,53 @@
      ],
      "grid": false,
      "mode": "draw"
+    },
+    {
+     "id": "heart",
+     "sec": [
+      "Circulatory System",
+      "ระบบไหลเวียนโลหิต"
+     ],
+     "page": "Book p.1 to 17",
+     "title": [
+      "The heart's 4 rooms",
+      "ห้องทั้ง 4 ของหัวใจ"
+     ],
+     "prompt": [
+      "Draw a simple heart with 4 chambers. Colour blood with oxygen red and blood without oxygen blue.",
+      "วาดหัวใจแบบง่ายที่มี 4 ห้อง ระบายเลือดที่มีออกซิเจนเป็นสีแดง และเลือดที่ไม่มีออกซิเจนเป็นสีน้ำเงิน"
+     ],
+     "labels": [
+      "right atrium",
+      "right ventricle",
+      "left atrium",
+      "left ventricle"
+     ],
+     "sample": "img/drawit/health-heart.jpg",
+     "steps": [
+      [
+       "Draw a big heart shape.",
+       "วาดรูปหัวใจขนาดใหญ่"
+      ],
+      [
+       "Draw a line down the middle and a line across: 4 rooms.",
+       "ลากเส้นตรงกลางแนวตั้งและแนวนอน: ได้ 4 ห้อง"
+      ],
+      [
+       "Colour the right side (your left on paper) blue.",
+       "ระบายด้านขวาของหัวใจ (ด้านซ้ายบนกระดาษ) เป็นสีน้ำเงิน"
+      ],
+      [
+       "Colour the left side (your right on paper) red.",
+       "ระบายด้านซ้ายของหัวใจ (ด้านขวาบนกระดาษ) เป็นสีแดง"
+      ],
+      [
+       "Label the 4 rooms.",
+       "เขียนป้ายชื่อห้องทั้ง 4"
+      ]
+     ],
+     "grid": false,
+     "mode": "draw"
     }
    ]
   }
