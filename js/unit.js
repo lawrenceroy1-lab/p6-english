@@ -7,6 +7,7 @@ let secIdx = 0;
 let act = "learn";
 let mode = "";               // "" = a lesson, "practice", "test" or "battle" = whole-unit modes
 let cleanup = null;          // stops timers when leaving an activity
+let PATH = [];               // the unit, start to end: Start, Words, Student Book, Workbook (see buildPath)
 
 const ACTS = [
   { id: "learn", e: "📘", name: "Learn", th: "เรียนรู้", has: s => s.learn && s.learn.length },
@@ -36,6 +37,7 @@ fetch(`content/unit${UNIT_ID}.json`, { cache: "no-cache" })
   .then(async d => {
     await loadThai(UNIT_ID);
     DATA = d;
+    PATH = buildPath();
     document.title = `${unitName(d)} | P.6 English with T. Roy`;
     document.getElementById("unitTitle").innerHTML = `${esc(unitName(d))} <span class="small">📖 ${esc(d.pages)}</span>`;
     readHash();
@@ -55,57 +57,108 @@ function readHash() {
 window.addEventListener("hashchange", () => { if (DATA && !window.TEST_RUNNING) { readHash(); renderTabs(); go(); } });
 function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}`); }
 
+// ---------- One clear path through the unit (T. Roy, 14 Dec) ----------
+// 1 Start (what the unit is about) · 2 Words (word cards) · 3 Student Book (lessons in book order: Learn, then exercises)
+// · 4 Workbook (last, kept apart: homework or free time) · then Games and tests (optional).
+const GROUPS = {
+  start: { e: "🚀", en: "Start", th: "เริ่ม" },
+  words: { e: "🖼️", en: "Words", th: "คำศัพท์" },
+  book:  { e: "📖", en: "Student Book", th: "หนังสือเรียน" },
+  wb:    { e: "📒", en: "Workbook", th: "แบบฝึกหัด" }
+};
+const GAME_ACTS = ["speak", "spell", "flash", "match", "sort", "build", "quiz", "battle"];
+function buildPath() {
+  const S = DATA.sections, P = [];
+  const op = S.findIndex(x => x.id === "opener");
+  if (op >= 0 && S[op].learn && S[op].learn.length) P.push({ g: "start", s: op, a: "learn" });
+  S.forEach((x, i) => { if (x.words && x.words.length) P.push({ g: "words", s: i, a: "words" }); });
+  S.forEach((x, i) => {
+    const learnHere = i !== op && x.learn && x.learn.length && !(x.wb && x.wb.length && !(x.book && x.book.length));
+    if (learnHere) P.push({ g: "book", s: i, a: "learn" });
+    if (x.book && x.book.length) P.push({ g: "book", s: i, a: "book" });
+  });
+  S.forEach((x, i) => {
+    if (!(x.wb && x.wb.length)) return;
+    if (i !== op && x.learn && x.learn.length && !(x.book && x.book.length)) P.push({ g: "wb", s: i, a: "learn" });
+    P.push({ g: "wb", s: i, a: "wb" });
+  });
+  return P;
+}
+const stepNow = () => mode ? -1 : PATH.findIndex(p => p.s === secIdx && p.a === act);
+function groupLabel(g) {
+  if (g === "book" && !DATA.sections.some(x => x.book && x.book.length)) return { e: "📘", en: "Lessons", th: "บทเรียน" };
+  return GROUPS[g];
+}
+// "Book p.52 to 53 · Workbook p.40 to 41" -> book "p.52-53", wb "p.40-41"
+function pagesOf(sec, which) {
+  const m = String(sec.pages || "").match(which === "wb" ? /Workbook (p\.[^·]+)/ : /(?:^|·\s*)Book (p\.[^·]+)/);
+  return m ? m[1].trim().replace(/ to /g, "-") : "";
+}
+function goStep(k) {
+  const p = PATH[k]; if (!p) return;
+  mode = ""; secIdx = p.s; act = p.a; renderTabs(); go();
+}
+
 function renderTabs() {
-  document.getElementById("unitBar").innerHTML = `
-    <button class="ubtn practice ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
-    <button class="ubtn test ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
-    ${isTeacher() ? `<button class="ubtn battle ${mode === "battle" ? "on" : ""}" data-m="battle">🏆 Class Battle</button>` : ""}
-    <a class="ubtn board" href="leaderboard.html?u=${UNIT_ID}">${U("🏅 Leaderboard", "อันดับคะแนน")}</a>${thaiSwitch()}`;
+  const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
+  document.getElementById("unitBar").innerHTML = thaiSwitch();
   document.getElementById("thSw").onclick = () => {
     if (window.TEST_RUNNING) return alert("Please finish the Unit Test first.");
     store.set("thai", !thaiOn()); BANK = null; renderTabs(); go();
   };
-  const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
-  document.querySelectorAll(".ubtn[data-m]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = b.dataset.m; renderTabs(); go(); });
-  const lessons = document.getElementById("tabs");
-  lessons.innerHTML = `<label class="lesson-select"><span>${U("Choose a lesson", "เลือกบทเรียน")}</span>
-    <select id="lessonSelect">${DATA.sections.map((s, i) => {
-      const title = s.short || s.title, thai = thOf(title);
-      return `<option value="${i}"${!mode && i === secIdx ? " selected" : ""}>${i + 1}. ${esc(title)}${thai ? " · " + esc(thai) : ""}</option>`;
-    }).join("")}${mode ? `<option value="" selected disabled>${thaiOn() ? "เลือกบทเรียน" : "Choose a lesson"}</option>` : ""}</select></label>
-    <div class="lesson-buttons">${DATA.sections.map((s, i) =>
-      `<button class="tab ${!mode && i === secIdx ? "on" : ""}" aria-pressed="${!mode && i === secIdx}" data-i="${i}">${esc(s.short || s.title)}${thOf(s.short || s.title) ? `<span class="th" lang="th">${thOf(s.short || s.title)}</span>` : ""}</button>`).join("")}</div>`;
-  const select = document.getElementById("lessonSelect");
-  function openLesson(i, mobile) {
-    if (!leaveOk()) { select.value = mode ? "" : secIdx; return; }
-    mode = ""; secIdx = i; act = firstAct(); renderTabs(); go();
-    (mobile ? document.getElementById("lessonSelect") : lessons.querySelector(".tab.on")).focus({ preventScroll: true });
-  }
-  select.onchange = () => openLesson(+select.value, true);
-  lessons.querySelectorAll(".tab").forEach(b => b.onclick = () => openLesson(+b.dataset.i, false));
-  const acts = document.getElementById("acts");
-  acts.style.display = mode ? "none" : "";
+  const cur = stepNow(), curG = cur >= 0 ? PATH[cur].g : "";
+  const wide = matchMedia("(min-width: 1100px)").matches;
+  const groups = ["start", "words", "book", "wb"].filter(g => PATH.some(p => p.g === g));
   const sec = DATA.sections[secIdx];
-  const list = ACTS.filter(a => a.has(sec));
-  if (!list.some(a => a.id === act)) act = list[0].id;
-  const seen = new Set(store.get(`seen_${UNIT_ID}`, []));
-  acts.innerHTML = list.map(a =>
-    `<button class="act ${a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}" aria-pressed="${a.id === act}"><span class="e" aria-hidden="true">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
-  document.querySelectorAll(".act").forEach(b => b.onclick = () => { act = b.dataset.a; renderTabs(); go(); });
+  const games = ACTS.filter(a => GAME_ACTS.includes(a.id) && a.has(sec));
+  const inGames = !!mode || GAME_ACTS.includes(act) || (cur < 0);
+  let html = groups.map((g, n) => {
+    const L = groupLabel(g);
+    // one button per lesson in this group (Learn + exercises of the same lesson share one button)
+    const items = [];
+    PATH.forEach((p, k) => { if (p.g === g && !items.some(x => x.s === p.s)) items.push({ s: p.s, k }); });
+    const rows = items.map(({ s: si, k }) => {
+      const x = DATA.sections[si];
+      const pg = g === "wb" ? pagesOf(x, "wb") : g === "words" ? "" : pagesOf(x, "book");
+      const name = g === "start" ? (x.title.replace(/^Unit Opener:\s*/i, "") || x.short) : g === "words" ? `${x.short || x.title}` : (x.short || x.title);
+      const extra = g === "words" ? `${x.words.length} ${thaiOn() ? "คำ" : "words"}` : pg;
+      const on = curG === g && secIdx === si;
+      return `<button class="pstep ${on ? "on" : ""}" data-k="${k}" aria-current="${on ? "step" : "false"}"><span class="pname">${esc(name)}</span>${extra ? `<span class="ppg">${esc(extra)}</span>` : ""}</button>`;
+    }).join("");
+    const open = wide || curG === g || (!curG && n === 0);
+    return `<details class="pgroup g-${g}" ${open ? "open" : ""}><summary><span class="pnum">${n + 1}</span><span class="pgname">${L.e} ${U(L.en, L.th)}</span></summary><div class="pitems">${rows}</div></details>`;
+  }).join("");
+  html += `<details class="pgroup g-games" ${inGames ? "open" : ""}><summary><span class="pnum">🎮</span><span class="pgname">${U("Games and tests", "เกมและแบบทดสอบ")}</span></summary><div class="pitems">
+    <div class="pgrid">
+      <button class="pgame ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
+      <button class="pgame ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
+      ${isTeacher() ? `<button class="pgame ${mode === "battle" ? "on" : ""}" data-m="battle">🏆 Class Battle</button>` : ""}
+      <a class="pgame" href="leaderboard.html?u=${UNIT_ID}">${U("🏅 Leaderboard", "อันดับคะแนน")}</a>
+    </div>
+    ${games.length ? `<div class="pgsub">${U(`Games: ${esc(sec.short || sec.title)}`, "เกมของบทนี้")}</div>
+    <div class="pgrid">${games.map(a => `<button class="pgame ${!mode && a.id === act ? "on" : ""}" data-a="${a.id}">${a.e} ${U(a.name, a.th)}</button>`).join("")}</div>` : ""}
+  </div></details>`;
+  const nav = document.getElementById("tabs");
+  nav.innerHTML = html;
+  nav.querySelectorAll(".pstep").forEach(b => b.onclick = () => { if (!leaveOk()) return; goStep(+b.dataset.k); });
+  nav.querySelectorAll(".pgame[data-m]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = b.dataset.m; renderTabs(); go(); });
+  nav.querySelectorAll(".pgame[data-a]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; act = b.dataset.a; renderTabs(); go(); });
+  const acts = document.getElementById("acts");
+  acts.innerHTML = ""; acts.style.display = "none";
   renderBackBars();
 }
 // The same two back buttons as every T. Roy site, at the top and the bottom of the page:
 // "Back to all units" (home page) always, "Back to unit" (first activity of the first lesson) when you are inside the unit.
 function renderBackBars() {
-  const inside = !!mode || secIdx !== 0 || act !== firstAct();
+  const inside = !!mode || (PATH.length ? stepNow() !== 0 : (secIdx !== 0 || act !== firstAct()));
   const bar = bottom => `<div class="backbar no-print${bottom ? " bottom" : ""}"><a class="backbtn" href="index.html#all-units" data-main>⬅ ${U("Back to all units", "กลับไปทุกหน่วย")}</a>${inside ? `<button class="backbtn unit" data-unit>⬅ ${U("Back to unit", "กลับหน้าบทเรียน")}</button>` : ""}</div>`;
   document.getElementById("backTop").innerHTML = bar(false);
   document.getElementById("backBottom").innerHTML = bar(true);
   const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
   document.querySelectorAll("[data-main]").forEach(a => a.onclick = e => { if (!leaveOk()) e.preventDefault(); });
-  document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; secIdx = 0; act = firstAct(); renderTabs(); go(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { if (!leaveOk()) return; if (PATH.length) goStep(0); else { mode = ""; secIdx = 0; act = firstAct(); renderTabs(); go(); } window.scrollTo({ top: 0, behavior: "smooth" }); });
 }
-function firstAct() { return ACTS.find(a => a.has(DATA.sections[secIdx])).id; }
+function firstAct() { const p = PATH.find(x => x.s === secIdx); return p ? p.a : ACTS.find(a => a.has(DATA.sections[secIdx])).id; }
 function actList() { return ACTS.filter(a => a.has(DATA.sections[secIdx])); }
 
 function go(first) {
@@ -126,26 +179,49 @@ function go(first) {
 
 // "Next activity" button at the end of an activity (and "Next lesson" at the end of a lesson)
 function nextActBtn() {
-  const list = actList(), k = list.findIndex(a => a.id === act);
-  if (k >= 0 && k < list.length - 1) return `<button class="bigbtn dark" id="nextAct">${U(`Next: ${list[k + 1].e} ${list[k + 1].name} ➡`, "กิจกรรมถัดไป")}</button>`;
-  if (secIdx < DATA.sections.length - 1) return `<button class="bigbtn dark" id="nextAct">${U(`Next lesson: ${DATA.sections[secIdx + 1].short} ➡`, "บทเรียนถัดไป")}</button>`;
+  const k = stepNow();
+  if (k >= 0) {
+    const p = PATH[k + 1];
+    if (!p) return `<button class="bigbtn dark" id="nextAct">${U("🎮 Games and tests ➡", "เกมและแบบทดสอบ")}</button>`;
+    const L = groupLabel(p.g), x = DATA.sections[p.s];
+    const what = p.g === "words" ? `${L.e} Words: ${x.short || x.title}` : p.a === "learn" ? `📘 Learn: ${x.short || x.title}` : `${L.e} ${L.en}: ${x.short || x.title}`;
+    const newPart = p.g !== PATH[k].g;
+    return `<button class="bigbtn dark" id="nextAct">${U(`${newPart ? "Next part: " : "Next: "}${esc(what)} ➡`, newPart ? "ไปส่วนต่อไป" : "ถัดไป")}</button>`;
+  }
+  const list = actList(), j = list.findIndex(a => a.id === act);
+  if (j >= 0 && j < list.length - 1 && GAME_ACTS.includes(list[j + 1].id)) return `<button class="bigbtn dark" id="nextAct">${U(`Next game: ${list[j + 1].e} ${list[j + 1].name} ➡`, "เกมถัดไป")}</button>`;
   return `<button class="bigbtn dark" id="nextAct">${U("✏️ Go to Practice ➡", "ไปฝึกทำ")}</button>`;
 }
 function wireNextAct() {
   const b = document.getElementById("nextAct");
   if (!b) return;
   b.onclick = () => {
-    const list = actList(), k = list.findIndex(a => a.id === act);
-    if (k >= 0 && k < list.length - 1) act = list[k + 1].id;
-    else if (secIdx < DATA.sections.length - 1) { secIdx++; act = firstAct(); }
+    const k = stepNow();
+    if (k >= 0) {
+      if (PATH[k + 1]) return goStep(k + 1);
+      mode = "practice"; renderTabs(); go(); return;
+    }
+    const list = actList(), j = list.findIndex(a => a.id === act);
+    if (j >= 0 && j < list.length - 1 && GAME_ACTS.includes(list[j + 1].id)) act = list[j + 1].id;
     else mode = "practice";
     renderTabs(); go();
   };
 }
 
 function header(sec, title, extra) {
-  return `<div class="panel-title"><h2>${title}</h2>${extra || ""}</div>
+  const k = stepNow();
+  if (k < 0) return `<div class="panel-title"><h2>${title}</h2>${extra || ""}</div>
           <p class="small" style="margin-top:-6px">${tb(sec.title)} · 📖 ${esc(sec.pages)}</p>`;
+  const p = PATH[k], L = groupLabel(p.g);
+  const pg = p.g === "wb" ? pagesOf(sec, "wb") : p.g === "words" ? "" : pagesOf(sec, "book");
+  const book = p.g === "wb" ? "📒 Workbook" : p.g === "words" ? "" : DATA.sections.some(x => x.book && x.book.length) ? "📖 Student Book" : "";
+  return `<div class="pathbar no-print">
+      <span class="pb-group g-${p.g}">${L.e} ${U(L.en, L.th)}</span>
+      <span class="pb-step">${U(`Step ${k + 1} of ${PATH.length}`, `ขั้นที่ ${k + 1} จาก ${PATH.length}`)}</span>
+      <span class="pb-bar" aria-hidden="true"><i style="width:${Math.round((k + 1) / PATH.length * 100)}%"></i></span>
+    </div>
+    <div class="panel-title"><h2>${title}</h2>${extra || ""}</div>
+    <p class="small pb-where">${tb(sec.title)}${pg && book ? ` · <b class="pb-book g-${p.g}">${book} ${esc(pg)}</b>` : ""}</p>`;
 }
 
 // A numbered list of every card / question, on the right (below on phones). Tap one to jump to it.
@@ -244,25 +320,25 @@ function Exercises(sec, which) {
     if (q.hint && !hint) btns += `<button class="bigbtn yellow" id="gh">${U("💡 Hint", "คำใบ้")}</button>`;
     if (q.steps && shown < q.steps.length) btns += `<button class="bigbtn" id="gs">${shown === 0 ? U("Show Step 1", "ดูขั้นที่ 1") : U("Show next step", "ดูขั้นต่อไป")}</button>`;
     if (!cls && q.answer) btns += `<button class="bigbtn ansbtn ${ans ? "grey" : "green"}" id="ga">${ans ? U("🙈 Hide answer", "ซ่อนคำตอบ") : U("👀 Show answer", "ดูคำตอบ")}</button>`;
-    const choices = q.choices ? `<div class="chrow">${q.choices.map((c, k) => {
+    const choices = q.choices ? `<div class="chrow${q.choices.some(c => String(c).length > 18) ? " long" : ""}">${q.choices.map((c, k) => {
       const st = picked < 0 ? "" : k === q.right ? "right" : k === picked ? "wrong" : "dim";
-      return `<button class="chbtn ${st}" data-k="${k}" ${picked >= 0 ? "disabled" : ""}>${esc(c)}</button>`; }).join("")}</div>
+      return `<button class="chbtn ${st}" data-k="${k}" ${picked >= 0 ? "disabled" : ""}><span class="chl" aria-hidden="true">${"ABCDEFGH"[k]}</span><span>${esc(c)}</span></button>`; }).join("")}</div>
       ${picked >= 0 ? `<div class="feedback ${picked === q.right ? "good" : "bad"}">${picked === q.right ? U("✅ Correct!", "ถูกต้อง") : U("❌ Not quite. Look at the green one.", "ยังไม่ถูก ดูคำตอบสีเขียว")}</div>` : ""}` : "";
     view().innerHTML = `<div class="panel">${header(sec, title)}${withSide(`
       <div class="q-card">
         <div class="q-head"><span>${tb(q.ex)}</span><span class="badge">${isWB ? "📒 Workbook" : "📖 Book"} p.${q.page}</span></div>
         <div class="q-body">
           ${q.inst ? `<div class="q-inst">${tb(q.inst)}</div>` : ""}
-          ${q.box ? `<div class="wordbox">${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
-          <div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div>
+          ${q.box ? `<div class="wordbox"><b class="wb-label">${U("Word box", "กล่องคำ")}</b>${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
+          <div class="q-ask"><div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div></div>
           ${choices}
           ${cls ? `<div class="class-box">🎧 ${tb(q.classNote || "Do this in class with the audio and T. Roy.")}</div>` : ""}
           ${hint && q.hint ? `<div class="hint-box">💡 ${tb(q.hint)}</div>` : ""}
           ${steps}
+          ${btns ? `<div class="btnrow q-tools">${btns}</div>` : ""}
           ${ans ? `<div class="answer-box"><div>${q.kind === "open" ? U("Example answer:", "ตัวอย่างคำตอบ") : U("Answer:", "คำตอบ")} <span class="final">${tb(q.answer)}</span></div>
             ${q.why ? `<div class="why">✅ ${U("WHY", "เพราะอะไร")}: ${tb(q.why)}</div>` : ""}
             ${q.kind === "open" ? `<div class="small">${U("Your answer can be different. That's OK!", "คำตอบของนักเรียนอาจต่างได้ ไม่เป็นไร")}</div>` : ""}</div>` : ""}
-          <div class="btnrow">${btns}</div>
         </div>
       </div>
       ${backNext(i, qs.length, ["gp", "gn"])}
