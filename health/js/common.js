@@ -230,9 +230,12 @@ function tagSection(sec) {
 const isHealthRow = r => String(r.section || "").toLowerCase().startsWith(SECTION_TAG.toLowerCase());
 
 // ---------- Activity checker: one "Login" row per visit, like the Maths and Arts sites ----------
+// Test names (starting with TEST) are never sent to the sheet, so checks of the live site leave no rows.
+const isTestName = n => /^test/i.test(String(n || "").trim());
+
 function logStudentLogin() {
   const s = getStudent();
-  if (!s || s.teacher || !SHEET_URL) return;
+  if (!s || s.teacher || !SHEET_URL || isTestName(s.name)) return;
   try { if (sessionStorage.getItem("he_loggedIn") === "1") return; sessionStorage.setItem("he_loggedIn", "1"); } catch (e) { }
   const body = JSON.stringify({ subject: SUBJECT, datetime: new Date().toLocaleString("en-GB"), name: s.name, cls: s.cls,
     unit: "", section: SECTION_TAG, activity: "Login", score: 0, total: 0, time: 0 });
@@ -246,6 +249,7 @@ function logStudentLogin() {
 function saveScore(r) {
   const s = getStudent() || { name: "Guest", cls: "-" };
   if (s.teacher) return;               // the teacher's own practice does not go on the leaderboard
+  if (isTestName(s.name)) return;      // checks of the live site are not recorded
   const row = {
     subject: SUBJECT,
     datetime: new Date().toLocaleString("en-GB"),
