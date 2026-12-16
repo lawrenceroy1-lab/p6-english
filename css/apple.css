@@ -5,10 +5,10 @@
    orange = question, yellow = hint, green = answer, blue = teaching.
    ========================================================== */
 :root {
-  --question: #e8590c;  --question-bg: #fff4ec;  --question-ink: #b03f00;
+  --question: #c2410c;  --question-bg: #fff4ec;  --question-ink: #b03f00;
   --hint: #f5b800;      --hint-bg: #fff9e0;
-  --answer: #248a3d;    --answer-bg: #effaf2;
-  --teach: #0071e3;     --teach-bg: #f0f6ff;     --teach-ink: #0066cc;
+  --answer: #1e7a35;    --answer-bg: #effaf2;
+  --teach: #0062c4;     --teach-bg: #f0f6ff;     --teach-ink: #0066cc;
   --title: #1d1d1f;
   --ink: #1d1d1f;
   --muted: #6e6e73;
