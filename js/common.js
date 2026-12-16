@@ -188,7 +188,7 @@ function askName(force) {
       <h2>Is this you? 🤔</h2>
       <p style="font-size:1.4em;font-weight:900;color:var(--title)">${esc(name)}<br><span class="small">Class ${esc(cls)}</span></p>
       <div class="btnrow"><button class="bigbtn green" id="cYes">✅ Yes, that's me</button><button class="bigbtn grey" id="cNo">❌ No</button></div></div>`;
-    wrap.querySelector("#cYes").onclick = () => { store.set("student", { name, cls, v: 2 }); wrap.remove(); renderStudentBar(); };
+    wrap.querySelector("#cYes").onclick = () => { store.set("student", { name, cls, v: 2 }); wrap.remove(); renderStudentBar(); logStudentLogin(); };
     wrap.querySelector("#cNo").onclick = drawPick;
   }
 
@@ -221,6 +221,29 @@ function askName(force) {
   drawPick();
 }
 
+// English rows share the "Scores" tab with Maths, Arts and Health,
+// so each Section starts with "English" and each Unit starts with "Eng ".
+function tagSection(sec) {
+  const t = String(sec || "").trim();
+  return t.toLowerCase().startsWith(SECTION_TAG.toLowerCase()) ? t : (t ? `${SECTION_TAG}: ${t}` : SECTION_TAG);
+}
+const tagUnit = u => { const t = String(u ?? "").trim(); return !t || t.startsWith(UNIT_TAG) ? t : UNIT_TAG + t; };
+const untagUnit = u => { const t = String(u ?? "").trim(); return t.startsWith(UNIT_TAG) ? t.slice(UNIT_TAG.length) : t; };
+const isEnglishRow = r => String(r.section || "").toLowerCase().startsWith(SECTION_TAG.toLowerCase());
+// a row from the sheet, made ready for this site's pages (unit "Eng 5" becomes 5)
+const fromSheet = r => Object.assign({}, r, { unit: untagUnit(r.unit) });
+
+// ---------- Activity checker: one "Login" row per visit, like the Maths, Arts and Health sites ----------
+function logStudentLogin() {
+  const s = getStudent();
+  if (!s || s.teacher || !SHEET_URL) return;
+  try { if (sessionStorage.getItem("en_loggedIn") === "1") return; sessionStorage.setItem("en_loggedIn", "1"); } catch (e) { }
+  const body = JSON.stringify({ subject: SUBJECT, datetime: new Date().toLocaleString("en-GB"), name: s.name, cls: s.cls,
+    unit: "", section: SECTION_TAG, activity: "Login", score: 0, total: 0, time: 0 });
+  try { if (navigator.sendBeacon && navigator.sendBeacon(SHEET_URL, new Blob([body], { type: "text/plain;charset=utf-8" }))) return; } catch (e) { }
+  try { fetch(SHEET_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); } catch (e) { }
+}
+
 // ---------- Scores ----------
 // Every result is saved in the browser first, then sent to the Google Sheet.
 // If sending fails, it stays in the queue and is tried again next time.
@@ -238,9 +261,14 @@ function saveScore(r) {
   history.push(row);
   store.set("scoreHistory", history.slice(-200));
   const queue = store.get("scoreQueue", []);
-  queue.push(row);
+  queue.push(forSheet(row));
   store.set("scoreQueue", queue);
   flushScores();
+}
+
+// the copy that goes to the shared "Scores" tab (also fixes rows queued before the move)
+function forSheet(row) {
+  return Object.assign({}, row, { subject: SUBJECT, unit: tagUnit(row.unit), section: tagSection(row.section) });
 }
 
 let flushing = false;
@@ -250,7 +278,8 @@ async function flushScores() {
   if (!queue.length) return;
   flushing = true;
   const left = [];
-  for (const row of queue) {
+  for (const row0 of queue) {
+    const row = forSheet(row0);
     try {
       await fetch(SHEET_URL, {
         method: "POST", mode: "no-cors",
@@ -264,7 +293,7 @@ async function flushScores() {
 }
 
 window.addEventListener("online", flushScores);
-document.addEventListener("DOMContentLoaded", () => { flushScores(); });
+document.addEventListener("DOMContentLoaded", () => { flushScores(); logStudentLogin(); });
 
 // ---------- Speech (browser voice, nothing is recorded or stored) ----------
 let VOICE = null;

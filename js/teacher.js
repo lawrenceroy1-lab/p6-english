@@ -11,7 +11,7 @@ function needLogin(msg) {
 }
 
 // called by common.js after a correct PIN
-function onTeacherLogin(r) { T_ROWS = r.rows || []; T_LISTS = r.students || {}; draw(); }
+function onTeacherLogin(r) { T_ROWS = (r.rows || []).filter(isEnglishRow).map(fromSheet); T_LISTS = r.students || {}; draw(); }
 
 async function start() {
   renderStudentBar();

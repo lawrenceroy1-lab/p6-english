@@ -6,7 +6,11 @@
 // Leave it empty ("") and scores are only saved in the browser.
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbwVtMPLi4H1VjIQ4dFfTXrE6Pg900o2RGuvnM8ijyLJJeFtSkepXLhJdVzUA8olowu9/exec";
 
-const SUBJECT = "English";   // English scores go to the "English Scores" tab
+const SUBJECT = "English site";   // anything but "English" goes to the shared "Scores" tab, with Maths, Arts and Health
+// English rows share the "Scores" tab, so every English Section starts with "English"
+// and every English Unit starts with "Eng " (Maths also has units 7 and 8).
+const SECTION_TAG = "English";
+const UNIT_TAG = "Eng ";
 const CLASS = "6/1";         // this site is for class 6/1 only
 const CLASSES = [CLASS];
 
