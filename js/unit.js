@@ -111,7 +111,7 @@ function goStep(k) {
 
 function renderTabs() {
   const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
-  document.getElementById("unitBar").innerHTML = (window.drawitLink ? drawitLink(UNIT_ID) : "") + thaiSwitch();
+  document.getElementById("unitBar").innerHTML = (window.drawitLink ? drawitLink(UNIT_ID) : "") + `<a class="ubtn arcade" href="arcade.html?u=${UNIT_ID}">🎮 ${U("Games", "เกม")}</a>` + thaiSwitch();
   document.getElementById("thSw").onclick = () => {
     if (window.TEST_RUNNING) return alert("Please finish the Unit Test first.");
     store.set("thai", !thaiOn()); BANK = null; renderTabs(); go();

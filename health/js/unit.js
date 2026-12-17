@@ -60,7 +60,7 @@ function renderTabs() {
     <button class="ubtn practice ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
     <button class="ubtn test ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
     ${isTeacher() ? `<button class="ubtn battle ${mode === "battle" ? "on" : ""}" data-m="battle">🏆 Class Battle</button>` : ""}
-    <a class="ubtn board" href="leaderboard.html?u=${UNIT_ID}">${U("🏅 Leaderboard", "อันดับคะแนน")}</a>${window.drawitLink ? drawitLink(UNIT_ID) : ""}${thaiSwitch()}`;
+    <a class="ubtn board" href="leaderboard.html?u=${UNIT_ID}">${U("🏅 Leaderboard", "อันดับคะแนน")}</a><a class="ubtn arcade" href="arcade.html?u=${UNIT_ID}">🎮 ${U("Games", "เกม")}</a>${window.drawitLink ? drawitLink(UNIT_ID) : ""}${thaiSwitch()}`;
   document.getElementById("thSw").onclick = () => {
     if (window.TEST_RUNNING) return alert("Please finish the Unit Test first.");
     store.set("thai", !thaiOn()); BANK = null; renderTabs(); go();
