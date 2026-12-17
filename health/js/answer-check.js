@@ -27,6 +27,7 @@ const AnswerCheck = (() => {
       .replace(/[‘’`]/g, "'").replace(/[“”]/g, '"')
       .replace(/\bpi\b/g, "π").replace(/[²³]/g, "")
       .replace(/[−–—]/g, "-")
+      .replace(/(\d)(?=(?:mm|cm|km|ml|kg|m|l|g)(?:[23])?\b)/g, "$1 ")
       .replace(/\b(mm|cm|km|m)[23]\b/g, "$1")             // 42 cm2 = 42 cm²
       .replace(/(\d),(?=\d{3}(?:\D|$))/g, "$1")          // 1,200 → 1200 (but "4, 11, 18" stays a list)
       .replace(/(\d) (?=\d{3}(?:\D|$))(?!\d*\s*\/)/g, "$1"); // 1 200 → 1200
@@ -81,7 +82,7 @@ const AnswerCheck = (() => {
   const squash = s => s.replace(/[^a-z0-9ก-๙π.\/:]/g, "");
   // 1 = length (cm), 2 = area (cm², sq), 3 = volume (cm³, cubic), 0 = no unit typed
   function dim(s) {
-    const t = plain(s).toLowerCase();
+    const t = plain(s).toLowerCase().replace(/(\d)(?=[a-z])/g, "$1 ");
     if (/³|\bcubic\b|\b(cm|m|mm|km)3\b/.test(t)) return 3;
     if (/²|\bsq\b|\bsquared?\b|\bsquare (cm|m|mm|km|centi|metre|meter|unit)|\b(cm|m|mm|km)2\b/.test(t)) return 2;
     if (/\b(cm|m|mm|km|centimet(re|er)s?|met(re|er)s?|units?)\b/.test(t)) return 1;
@@ -91,7 +92,7 @@ const AnswerCheck = (() => {
     metre: "m", meter: "m", metres: "m", meters: "m", kilometre: "km", kilometer: "km", kilometres: "km", kilometers: "km",
     litre: "l", liter: "l", litres: "l", liters: "l", millilitre: "ml", milliliter: "ml", millilitres: "ml", milliliters: "ml", grams: "g", gram: "g", kilograms: "kg", kilogram: "kg" };
   function unitOf(t) {
-    const m = t.match(/\b(mm|cm|km|m|ml|l|kg|g|millimet(?:re|er)s?|centimet(?:re|er)s?|kilomet(?:re|er)s?|met(?:re|er)s?|millilit(?:re|er)s?|lit(?:re|er)s?|kilograms?|grams?)\b/);
+    const m = t.replace(/(\d)(?=[a-z])/g, "$1 ").match(/\b(mm|cm|km|m|ml|l|kg|g|millimet(?:re|er)s?|centimet(?:re|er)s?|kilomet(?:re|er)s?|met(?:re|er)s?|millilit(?:re|er)s?|lit(?:re|er)s?|kilograms?|grams?)\b/);
     return m ? (UNIT_OF[m[1]] || m[1]) : "";
   }
   function match(typed, answer, opts) {
@@ -119,7 +120,9 @@ const AnswerCheck = (() => {
     if (numbers(A).length && neg(T) !== neg(A)) return false;
     const dt = dim(typed), da = dim(answer);
     if (dt && da && dt !== da) return false;          // the unit is optional, but cm for an area (cm²) is wrong
-    if (squash(T) && squash(T) === squash(A)) return true;
+    if (T === A) return true;
+    const negate = x => /\b(?:no|not|never|without)\b|n't\b/.test(x);
+    if (!numbers(A).length && negate(T) !== negate(A)) return false;
     // Thai answers: compare without spaces
     if (/[ก-๙]/.test(A)) { const a = A.replace(/\s/g, ""), t = T.replace(/\s/g, ""); return t === a || (a.length >= 6 && lev(t, a) <= 1); }
 
@@ -147,11 +150,21 @@ const AnswerCheck = (() => {
       const aw = textWords(A).filter(w => !["about", "add", "each", "time", "day", "figure", "and"].includes(w));
       if (!aw.length) return true;
       const tw = textWords(T);
-      return aw.every(w => tw.some(t => sameWord(t, w))) || tw.length === 0;
+      if (STRICT) return aw.length === tw.length && aw.every((w, i) => sameWord(tw[i], w));
+      return aw.every(w => tw.some(t => sameWord(t, w)));
     }
 
     // Words: every important word of the answer must be there (a small slip is fine), in any order.
     if (numbers(T).length) return false;                               // "radius × 2" is not "radius × radius": no numbers in a word answer
+    if (STRICT) {
+      // Word order and grammatical words are part of the answer in English.
+      const grammar = x => x.replace(/\([^)]*\)/g, " ")
+        .replace(/\bdon't\b/g, "do not").replace(/\bcan't\b/g, "can not")
+        .replace(/\bwon't\b/g, "will not").replace(/n't\b/g, " not")
+        .match(/[a-z']+/g) || [];
+      const a = grammar(A), t = grammar(T);
+      return a.length > 0 && t.length === a.length && a.every((w, i) => sameWord(t[i], w));
+    }
     const aw = words(A), tw = words(T);
     if (!aw.length) return false;
     if (tw.length > aw.length + (STRICT ? 0 : 3)) return false;        // no typing every option at once (English: no extra words)
