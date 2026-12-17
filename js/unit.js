@@ -53,7 +53,17 @@ function readHash() {
   if (!isNaN(s) && DATA.sections[s]) secIdx = s;
   if (ACTS.some(a => a.id === h.get("a"))) act = h.get("a");
   mode = ["practice", "test", "battle"].includes(h.get("m")) ? h.get("m") : "";
+  // printed-page links: #b=sb&p=59&k=0 (Student Book) or #b=wb&p=42 (Workbook) open that page's exercise
+  const b = h.get("b"), pg = parseInt(h.get("p"), 10);
+  if ((b === "sb" || b === "wb") && !isNaN(pg)) {
+    const key = b === "wb" ? "wb" : "book", k = Math.max(0, parseInt(h.get("k"), 10) || 0);
+    const hits = [];
+    DATA.sections.forEach((x, si) => (x[key] || []).forEach((q, qi) => { if (+q.page === pg) hits.push({ si, qi }); }));
+    const hit = hits[Math.min(k, hits.length - 1)];
+    if (hit) { mode = ""; secIdx = hit.si; act = key; START_Q = hit.qi; }
+  }
 }
+let START_Q = null;   // exercise to open first (from a printed-page link)
 window.addEventListener("hashchange", () => { if (DATA && !window.TEST_RUNNING) { readHash(); renderTabs(); go(); } });
 function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}`); }
 
@@ -310,7 +320,8 @@ function Words(sec) {
 function Exercises(sec, which) {
   const qs = sec[which];
   const isWB = which === "wb";
-  let i = 0, hint = false, shown = 0, ans = false, picked = -1;
+  let i = START_Q !== null && START_Q < qs.length ? START_Q : 0, hint = false, shown = 0, ans = false, picked = -1;
+  START_Q = null;
   const title = isWB ? U("📒 Workbook", "แบบฝึกหัด") : U("📖 Student Book", "หนังสือเรียน");
   function draw() {
     const q = qs[i];
@@ -324,11 +335,15 @@ function Exercises(sec, which) {
       const st = picked < 0 ? "" : k === q.right ? "right" : k === picked ? "wrong" : "dim";
       return `<button class="chbtn ${st}" data-k="${k}" ${picked >= 0 ? "disabled" : ""}><span class="chl" aria-hidden="true">${"ABCDEFGH"[k]}</span><span>${esc(c)}</span></button>`; }).join("")}</div>
       ${picked >= 0 ? `<div class="feedback ${picked === q.right ? "good" : "bad"}">${picked === q.right ? U("✅ Correct!", "ถูกต้อง") : U("❌ Not quite. Look at the green one.", "ยังไม่ถูก ดูคำตอบสีเขียว")}</div>` : ""}` : "";
+    {   // a stable link for this printed page
+      const all = []; DATA.sections.forEach(x => (x[which] || []).forEach(y => { if (+y.page === +q.page) all.push(y); }));
+      history.replaceState(null, "", `#b=${isWB ? "wb" : "sb"}&p=${q.page}&k=${Math.max(0, all.indexOf(q))}`); }
     view().innerHTML = `<div class="panel">${header(sec, title)}${withSide(`
       <div class="q-card">
         <div class="q-head"><span>${tb(q.ex)}</span><span class="badge">${isWB ? "📒 Workbook" : "📖 Book"} p.${q.page}</span></div>
         <div class="q-body">
           ${q.inst ? `<div class="q-inst">${tb(q.inst)}</div>` : ""}
+          ${q.pic ? `<div class="q-pic">${q.pic}</div>` : ""}
           ${q.box ? `<div class="wordbox"><b class="wb-label">${U("Word box", "กล่องคำ")}</b>${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
           <div class="q-ask"><div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div></div>
           ${choices}

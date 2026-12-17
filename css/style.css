@@ -581,3 +581,5 @@ button.say { min-width: 44px; min-height: 44px; }
 .q-body .answer-box { margin-top: 0; }
 .learn-card p { margin: .7em 0; line-height: 1.5; }
 .learn-card .exlist { gap: 10px; }
+.q-pic { margin: 8px 0 10px; padding: 10px; background: #fff; border: 1px solid var(--line, #e2e8f0); border-radius: 12px; overflow-x: auto; }
+.q-pic svg { display: block; margin: 0 auto; }
