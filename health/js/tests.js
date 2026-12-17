@@ -11,7 +11,7 @@ async function loadBank() {
   if (BANK) return BANK;
   const r = await fetch(`content/bank${UNIT_ID}.json`, { cache: "no-cache" });
   if (!r.ok) throw new Error("no bank");
-  BANK = (await r.json()).questions.map((q, i) => ({ ...q, q: tb(q.q), why: tb(q.why), id: i, en: q.q, a0: q.options[0], wr: q.options.slice(1) }));
+  BANK = applyHealthBankSafety((await r.json()).questions, UNIT_ID, TH_DICT).map((q, i) => ({ ...q, q: tb(q.q), why: tb(q.why), id: i, en: q.q, a0: q.options[0], wr: q.options.slice(1) }));
   return BANK;
 }
 

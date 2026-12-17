@@ -16,7 +16,7 @@
     ]);
     applyHealthLessonSafety(unit, TH_DICT);
     const items = [], pairs = [];
-    (bank.questions || []).forEach(q => items.push(item(q.q, q.options, q.why)));
+    applyHealthBankSafety(bank.questions || [], uid, TH_DICT).forEach(q => items.push(item(q.q, q.options, q.why)));
     const words = [], flashes = [];
     (unit.sections || []).forEach(s => {
       (s.quiz || []).forEach(q => items.push(item(q.q, q.options)));
