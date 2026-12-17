@@ -35,7 +35,7 @@ fetch(`content/unit${UNIT_ID}.json`, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(); return r.json(); })
   .then(async d => {
     await loadThai(UNIT_ID);
-    DATA = d;
+    DATA = applyHealthLessonSafety(d, TH_DICT);
     document.title = `${unitName(d)} | P.6 Health and PE with T. Roy`;
     document.getElementById("unitTitle").innerHTML = `${esc(unitName(d))} <span class="small">📖 ${esc(d.pages)}</span>`;
     readHash();

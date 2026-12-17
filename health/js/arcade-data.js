@@ -14,6 +14,7 @@
       fetch(`content/bank${uid}.json`, { cache: "no-cache" }).then(r => r.ok ? r.json() : { questions: [] }).catch(() => ({ questions: [] })),
       fetch(`content/unit${uid}.json`, { cache: "no-cache" }).then(r => r.json())
     ]);
+    applyHealthLessonSafety(unit, TH_DICT);
     const items = [], pairs = [];
     (bank.questions || []).forEach(q => items.push(item(q.q, q.options, q.why)));
     const words = [], flashes = [];
