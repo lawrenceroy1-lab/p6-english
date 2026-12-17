@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 450" role="img" aria-labelledby="title desc">
+<title id="title">Three types of movement</title><desc id="desc">Throwing uses strength. Dancing through a song uses endurance. Standing on one leg uses balance.</desc>
+<defs><style>
+.label{font:700 25px system-ui,sans-serif;fill:#1a2b49}.cue{font:600 16px system-ui,sans-serif;fill:#405270}.figure{fill:none;stroke:#223d64;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+</style></defs>
+<rect width="560" height="450" rx="24" fill="white"/>
+<g><rect x="10" y="12" width="540" height="132" rx="18" fill="#e8f1ff"/>
+<g class="figure"><circle cx="77" cy="49" r="11" fill="#fff"/><path d="M75 64l5 32m0 0-17 23m17-23 20 23M77 71l-17 9m17-9 24-10 12-16"/></g>
+<path d="M125 48q22-19 45-12m-5-7 9 8-11 5" fill="none" stroke="#315aac" stroke-width="3" stroke-linecap="round"/><circle cx="123" cy="48" r="7" fill="#527fde"/>
+<text class="label" x="199" y="56">1  Strength</text><text class="cue" x="199" y="87">Throw a ball: one strong effort.</text></g>
+<g transform="translate(0 146)"><rect x="10" y="12" width="540" height="132" rx="18" fill="#f6ecfe"/>
+<g class="figure"><circle cx="79" cy="48" r="11" fill="#fff"/><path d="M76 64l9 34m0 0-19 23m19-23 19 13 8-5M79 71l-20 9-12-12m32 3 17-9 10-16"/></g>
+<g fill="#7742a5"><path d="M132 47l18-4v20c-1 7-11 8-11 2 0-3 3-5 7-5V48l-10 2v17c-1 7-11 8-11 2 0-3 3-5 7-5z"/><circle cx="164" cy="51" r="3"/></g>
+<text class="label" x="199" y="56">2  Endurance</text><text class="cue" x="199" y="87">Dance through a song: keep moving.</text></g>
+<g transform="translate(0 292)"><rect x="10" y="12" width="540" height="132" rx="18" fill="#e5f6ee"/>
+<g class="figure"><circle cx="83" cy="47" r="11" fill="#fff"/><path d="M83 62v34m0 0v24m0-24 20-7 10 12M83 73l-37-7m37 7 37-7"/></g>
+<path d="M43 125h91" stroke="#2b7c5d" stroke-width="4" stroke-linecap="round"/>
+<text class="label" x="199" y="56">3  Balance</text><text class="cue" x="199" y="87">Stand on one leg: stay steady.</text></g>
+</svg>

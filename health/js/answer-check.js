@@ -35,12 +35,13 @@ const AnswerCheck = (() => {
 
   // All the numbers in a string, in order. Mixed numbers and fractions become one value.
   function numbers(s) {
-    const t = base(s).replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅛⅜⅝⅞]/g, c => " " + VULGAR[c] + " ");
+    const fractions={"½":"1/2","⅓":"1/3","⅔":"2/3","¼":"1/4","¾":"3/4","⅕":"1/5","⅖":"2/5","⅗":"3/5","⅘":"4/5","⅛":"1/8","⅜":"3/8","⅝":"5/8","⅞":"7/8"};
+    const t = base(s).replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅛⅜⅝⅞]/g, (c,i,v) => (/\d/.test(v[i-1]||"")?" ":"")+fractions[c]);
     const out = [];
-    const re = /(\d+)\s+(\d+)\s*\/\s*(\d+)|(\d*\.?\d+)\s*\/\s*(\d*\.?\d+)|(\d*\.?\d+)/g;
+    const re = /(-?\d+)\s+(\d+)\s*\/\s*(\d+)|(-?\d*\.?\d+)\s*\/\s*(-?\d*\.?\d+)|(-?\d*\.?\d+)/g;
     let m;
     while ((m = re.exec(t))) {
-      if (m[1]) out.push(Number(m[1]) + Number(m[2]) / Number(m[3]));
+      if (m[1]) out.push((m[1].startsWith("-") ? -1 : 1) * (Math.abs(Number(m[1])) + Number(m[2]) / Number(m[3])));
       else if (m[4]) out.push(Number(m[5]) ? Number(m[4]) / Number(m[5]) : NaN);
       else out.push(Number(m[6]));
     }
@@ -77,7 +78,7 @@ const AnswerCheck = (() => {
   // Is the typed answer right? answer = the right answer (HTML or text); alts = other accepted answers (e.g. the Thai words).
   // opts: { alts: [other right answers, e.g. Thai], wrongs: [the wrong choices], strict: true for spelling/grammar (English site) }
   let STRICT = false;
-  const squash = s => s.replace(/[^a-z0-9ก-๙π.\/:]/g, "");
+  const squash = s => s.replace(/[^a-z0-9ก-๙π.\/:-]/g, "");
   // 1 = length (cm), 2 = area (cm², sq), 3 = volume (cm³, cubic), 0 = no unit typed
   function dim(s) {
     const t = plain(s).toLowerCase();
@@ -103,9 +104,11 @@ const AnswerCheck = (() => {
     return true;
   }
 
+  const hasNegation = s => /\b(?:no|not|never|neither|nor|without)\b|n't\b|ไม่/.test(s);
   function one(typed, answer) {
     const T = base(typed), A = base(answer);
     if (!T) return false;
+    if (hasNegation(T) !== hasNegation(A)) return false;
     const dt = dim(typed), da = dim(answer);
     if (dt && da && dt !== da) return false;          // the unit is optional, but cm for an area (cm²) is wrong
     if (squash(T) && squash(T) === squash(A)) return true;
@@ -140,6 +143,11 @@ const AnswerCheck = (() => {
     const aw = words(A), tw = words(T);
     if (!aw.length) return false;
     if (tw.length > aw.length + (STRICT ? 0 : 3)) return false;        // no typing every option at once (English: no extra words)
+    if (STRICT) {
+      const ordered = s => s.match(/[a-zก-๙]+(?:'[a-z]+)?/g) || [];
+      const aSeq = ordered(A), tSeq = ordered(T);
+      return aSeq.length > 0 && aSeq.length === tSeq.length && aSeq.every((w, i) => sameWord(tSeq[i], w));
+    }
     if (aw.every(w => tw.some(t => sameWord(t, w)))) return true;
     // the whole phrase with one or two slips (spaces missing, letters swapped)
     const sa = squash(A.replace(/\([^)]*\)/g, "")), st = squash(T);
