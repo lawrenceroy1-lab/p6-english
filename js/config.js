@@ -10,6 +10,7 @@ const SUBJECT = "English site";   // anything but "English" goes to the shared "
 // English rows share the "Scores" tab, so every English Section starts with "English"
 // and every English Unit starts with "Eng " (Maths also has units 7 and 8).
 const SECTION_TAG = "English";
+window.ANSWER_STRICT = true;   // grammar answers: a wrong verb form is wrong, but capitals and small slips are fine
 const UNIT_TAG = "Eng ";
 const CLASS = "6/1";         // this site is for class 6/1 only
 const CLASSES = [CLASS];
