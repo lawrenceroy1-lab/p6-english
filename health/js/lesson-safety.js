@@ -1,5 +1,6 @@
 // Keep the Unit 5 p.99 material observation-only on this pupil-facing site.
 function applyHealthLessonSafety(unit, thai) {
+  if (unit?.unit === "06") return applyForearmPassVisual(unit, thai);
   if (unit?.unit === "04") return applyDisasterLessonSafety(unit, thai);
   if (unit?.unit !== "05") return unit;
   const section = unit.sections?.find(s => s.id === "ch10");
@@ -96,4 +97,16 @@ function applyHealthBankSafety(questions, unit, thai) {
   return questions.map(q => q.q === "During a flood you should NOT…"
     ? { ...q, options: q.options.map(o => o === "drink boiled water" ? safe : o), why }
     : q);
+}
+
+function applyForearmPassVisual(unit, thai) {
+  const s = unit.sections?.find(x => x.id === "ch14");
+  if (!s) return unit;
+  const cue = "1. Get ready. 2. Join your hands and make a flat forearm platform. 3. Let the ball touch the middle of your forearms.";
+  thai[cue] = "1. เตรียมพร้อม 2. ประสานมือและเหยียดท่อนแขนให้เสมอกัน 3. ให้ลูกบอลสัมผัสกลางท่อนแขน";
+  s.learn = (s.learn || []).map(card => card.title === "Ready position and underhand pass"
+    ? { ...card, img: "img/unit06/underhand-pass.webp", imageCaption: cue,
+        imageAlt: "Three drawings of a volleyball forearm pass: ready stance, hands joined with forearms flat, and the ball meeting the middle of the forearms." }
+    : card);
+  return unit;
 }

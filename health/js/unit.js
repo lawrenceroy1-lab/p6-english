@@ -187,7 +187,8 @@ function Learn(sec) {
         <span class="tag ${c.tag === "Example" ? "ex" : ""}">${esc(c.tag || "Learn")}</span>
         ${c.page ? `<span class="badge pg">${c.page}</span>` : ""}
         <h3>${tb(c.title)}</h3>
-        ${img(c.img, c.title, "limg")}
+        ${img(c.img, c.imageAlt || c.title, "limg")}
+        ${c.imageCaption ? `<p class="small">${tb(c.imageCaption)}</p>` : ""}
         ${(c.lines || []).map(l => `<p>${tb(l)}</p>`).join("")}
         ${c.table ? `<div class="tscroll"><table class="t">${c.table.map((r, k) => `<tr>${r.map(x => k === 0 ? `<th>${x}</th>` : `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
         ${c.examples ? `<div class="exlist">${c.examples.map(x => `<div class="exline">${sayBtns(x)}<span>${tb(x)}</span></div>`).join("")}</div>` : ""}

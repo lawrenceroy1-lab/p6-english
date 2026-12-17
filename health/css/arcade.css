@@ -133,3 +133,9 @@
 .ar-me { flex-wrap: wrap; }
 .ar-me > div { min-width: 0; flex: 1 1 200px; }
 .ar-me > .ar-me-rank { flex: 0 0 auto; }
+
+/* Long bilingual definitions must fit the Pair Rush card at phone widths. */
+@media (max-width: 600px) {
+  .ar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ar-tile { min-width: 0; overflow-wrap: anywhere; }
+}
