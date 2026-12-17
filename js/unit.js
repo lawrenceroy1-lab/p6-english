@@ -7,6 +7,8 @@ let secIdx = 0;
 let act = "learn";
 let mode = "";               // "" = a lesson, "practice", "test" or "battle" = whole-unit modes
 let cleanup = null;          // stops timers when leaving an activity
+let PRINTED = null;
+let PRINTED_PAGE = null;
 let PATH = [];               // the unit, start to end: Start, Words, Student Book, Workbook (see buildPath)
 
 const ACTS = [
@@ -38,6 +40,7 @@ fetch(`content/unit${UNIT_ID}.json`, { cache: "no-cache" })
     await loadThai(UNIT_ID);
     DATA = d;
     PATH = buildPath();
+    PRINTED = printedIndex();
     document.title = `${unitName(d)} | P.6 English with T. Roy`;
     document.getElementById("unitTitle").innerHTML = `${esc(unitName(d))} <span class="small">📖 ${esc(d.pages)}</span>`;
     readHash();
@@ -49,6 +52,8 @@ askName(false);
 
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
+  START_Q = null;
+  PRINTED_PAGE = null;
   const s = parseInt(h.get("s"), 10);
   if (!isNaN(s) && DATA.sections[s]) secIdx = s;
   if (ACTS.some(a => a.id === h.get("a"))) act = h.get("a");
@@ -59,8 +64,15 @@ function readHash() {
     const key = b === "wb" ? "wb" : "book", k = Math.max(0, parseInt(h.get("k"), 10) || 0);
     const hits = [];
     DATA.sections.forEach((x, si) => (x[key] || []).forEach((q, qi) => { if (+q.page === pg) hits.push({ si, qi }); }));
+    const learns = (PRINTED[b].get(pg) || []).filter(x => x.activity === "learn");
+    if (learns.length && (h.get("a") === "learn" || !h.has("k"))) {
+      const c = Math.max(0, parseInt(h.get("c"), 10) || 0);
+      const item = learns[Math.min(c, learns.length - 1)];
+      mode = ""; secIdx = item.section; act = "learn"; START_Q = item.card; PRINTED_PAGE = pg;
+      return;
+    }
     const hit = hits[Math.min(k, hits.length - 1)];
-    if (hit) { mode = ""; secIdx = hit.si; act = key; START_Q = hit.qi; }
+    if (hit) { mode = ""; secIdx = hit.si; act = key; START_Q = hit.qi; PRINTED_PAGE = pg; }
   }
 }
 let START_Q = null;   // exercise to open first (from a printed-page link)
@@ -104,8 +116,61 @@ function pagesOf(sec, which) {
   const m = String(sec.pages || "").match(which === "wb" ? /Workbook (p\.[^·]+)/ : /(?:^|·\s*)Book (p\.[^·]+)/);
   return m ? m[1].trim().replace(/ to /g, "-") : "";
 }
+function pageNumbers(label) {
+  const m = String(label || "").match(/\b(?:p\.?\s*)?(\d{1,3})(?:\s*(?:to|[–-])\s*(\d{1,3}))?/i);
+  if (!m) return [];
+  const a = Number(m[1]), z = Number(m[2] || m[1]);
+  return Array.from({ length: Math.max(0, Math.min(30, z - a + 1)) }, (_, i) => a + i);
+}
+function printedIndex() {
+  const maps = { sb: new Map(), wb: new Map() };
+  const add = (book, page, slot) => {
+    if (!Number.isInteger(page)) return;
+    if (!maps[book].has(page)) maps[book].set(page, []);
+    maps[book].get(page).push(slot);
+  };
+  DATA.sections.forEach((s, section) => {
+    (s.learn || []).forEach((card, i) => {
+      const book = /📒|Workbook/i.test(String(card.page || "")) || (!card.page && (s.wb || []).length && !(s.book || []).length) ? "wb" : "sb";
+      const nums = pageNumbers(card.page);
+      const pages = nums.length ? nums : pageNumbers(pagesOf(s, book === "wb" ? "wb" : "book")).slice(0, 1);
+      pages.forEach(p => add(book, p, { section, activity: "learn", card: i }));
+    });
+    for (const [book, activity] of [["sb", "book"], ["wb", "wb"]]) {
+      (s[activity] || []).forEach((q, i) => add(book, Number(q.page), { section, activity, card: i }));
+    }
+  });
+  return maps;
+}
+function printedLink(book, page) {
+  const slots = PRINTED[book].get(page) || [];
+  const teach = slots.some(x => x.activity === "learn");
+  return "#b=" + book + "&p=" + page + (teach ? "&a=learn&c=0" : "&k=0");
+}
+function printedControls(book, page) {
+  const pages = [...PRINTED[book].keys()].sort((a, b) => a - b);
+  const i = pages.indexOf(page);
+  if (i < 0) return "";
+  const link = (p, name, thai) => p ? '<a class="backbtn" href="' + esc(printedLink(book, p)) + '">' + U(name + " " + p, thai + " " + p) + '</a>' : "";
+  const title = book === "wb" ? U("Workbook", "แบบฝึกหัด") : U("Student Book", "หนังสือเรียน");
+  return '<nav class="backbar no-print" aria-label="Printed pages">' + link(pages[i - 1], "← Page", "← หน้า") + '<span class="small">' + title + " · p." + page + '</span>' + link(pages[i + 1], "Page", "หน้า") + '</nav>';
+}
+function learnPage(i) {
+  for (const book of ["sb", "wb"]) {
+    const hits = [...PRINTED[book]].filter(([p, slots]) => slots.some(x => x.activity === "learn" && x.section === secIdx && x.card === i));
+    if (hits.length) {
+      const [page, slots] = hits.find(([p]) => p === PRINTED_PAGE) || hits[0];
+      const k = slots.filter(x => x.activity === "learn").findIndex(x => x.section === secIdx && x.card === i);
+      PRINTED_PAGE = page;
+      history.replaceState(null, "", "#b=" + book + "&p=" + page + "&a=learn&c=" + k);
+      return printedControls(book, page);
+    }
+  }
+  return "";
+}
 function goStep(k) {
   const p = PATH[k]; if (!p) return;
+  START_Q = null; PRINTED_PAGE = null;
   mode = ""; secIdx = p.s; act = p.a; renderTabs(); go();
 }
 
@@ -114,7 +179,7 @@ function renderTabs() {
   document.getElementById("unitBar").innerHTML = (window.drawitLink ? drawitLink(UNIT_ID) : "") + `<a class="ubtn arcade" href="arcade.html?u=${UNIT_ID}">🎮 ${U("Games", "เกม")}</a>` + thaiSwitch();
   document.getElementById("thSw").onclick = () => {
     if (window.TEST_RUNNING) return alert("Please finish the Unit Test first.");
-    store.set("thai", !thaiOn()); BANK = null; renderTabs(); go();
+    store.set("thai", !thaiOn()); BANK = null; readHash(); renderTabs(); go();
   };
   const cur = stepNow(), curG = cur >= 0 ? PATH[cur].g : "";
   const wide = matchMedia("(min-width: 1100px)").matches;
@@ -264,11 +329,12 @@ const on = (id, f) => { const el = document.getElementById(id); if (el) el.oncli
 
 // =============== LEARN (teaching cards: blue) ===============
 function Learn(sec) {
-  let i = 0;
   const cards = sec.learn;
+  let i = START_Q !== null && START_Q < cards.length ? START_Q : 0;
+  START_Q = null;
   function draw() {
     const c = cards[i];
-    view().innerHTML = `<div class="panel">${header(sec, U("📘 Learn", "เรียนรู้"))}${withSide(`
+    view().innerHTML = `<div class="panel">${header(sec, U("📘 Learn", "เรียนรู้"))}${learnPage(i)}${withSide(`
       <div class="learn-card">
         <span class="tag ${c.tag === "Example" ? "ex" : ""}">${esc(c.tag || "Learn")}</span>
         ${c.page ? `<span class="badge pg">${c.page}</span>` : ""}
@@ -338,7 +404,7 @@ function Exercises(sec, which) {
     {   // a stable link for this printed page
       const all = []; DATA.sections.forEach(x => (x[which] || []).forEach(y => { if (+y.page === +q.page) all.push(y); }));
       history.replaceState(null, "", `#b=${isWB ? "wb" : "sb"}&p=${q.page}&k=${Math.max(0, all.indexOf(q))}`); }
-    view().innerHTML = `<div class="panel">${header(sec, title)}${withSide(`
+    view().innerHTML = `<div class="panel">${header(sec, title)}${printedControls(isWB ? "wb" : "sb", Number(q.page))}${withSide(`
       <div class="q-card">
         <div class="q-head"><span>${tb(q.ex)}</span><span class="badge">${isWB ? "📒 Workbook" : "📖 Book"} p.${q.page}</span></div>
         <div class="q-body">
