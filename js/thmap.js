@@ -90,8 +90,7 @@
       if (region !== "All" && p.reg !== region) return;
       if (p === cur) {
         busy = true; mark(p, "hit"); beep("right");
-        const gain = tries === 0 ? 50 : 25; add(gain, true);
-        seen.add(p.en);
+        const gain = tries === 0 ? 50 : 25; seen.add(p.en); add(gain, true);
         $("tmPanel").innerHTML = `<div class="ar-fb good">✅ ${T("Correct!", "ถูกต้อง")} <b>+${gain}</b></div>` + factCard(p) + nextRow(findNext);
       } else {
         tries++; beep("wrong"); mark(p, "miss");
@@ -142,7 +141,7 @@
     Arcade.askCard($("tmPanel"), item, {
       gain: f => 100 * f,
       done: r => {
-        add(r.ok ? 100 * r.factor : 0, true); seen.add(cur.en);
+        seen.add(cur.en); add(r.ok ? 100 * r.factor : 0, true);
         if (clue) { drawMap(P.filter(p => p.reg === cur.reg)); mark(cur, r.ok ? "hit" : "lit"); } else if (r.ok) mark(cur, "hit");
         const d = document.createElement("div"); d.innerHTML = nextRow(nameNext); $("tmPanel").appendChild(d.firstChild);
       }
