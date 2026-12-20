@@ -42,12 +42,12 @@ function overall(rows) {
   for (const b of bestPerUnit(rows)) {
     const k = keyOf(b);
     const p = people[k] || (people[k] = { name: b.name, cls: b.cls, points: 0, units: 0, tests: 0, time: 0 });
-    p.points += b.score * 10;
+    p.points += Math.round(b.score / (b.total || 20) * 20) * 10;   // same marks for everyone: up to 200 a unit, best try only
     p.units += 1;
     p.time += b.time;
   }
   for (const r of rows) { const p = people[keyOf(r)]; if (p) p.tests += 1; }
-  return Object.values(people).sort((a, b) => b.points - a.points || a.time - b.time || b.tests - a.tests);
+  return Object.values(people).sort((a, b) => b.points - a.points || a.time - b.time);   // retakes never add points or rank you higher
 }
 
 function forUnit(rows, u) {
@@ -99,4 +99,4 @@ function render() {
 function fmtT(sec) { const m = Math.floor(sec / 60), s = sec % 60; return `${m}:${String(s).padStart(2, "0")}`; }
 
 askName(false);
-loadRows().then(r => { ROWS = r; render(); });
+loadRows().then(r => { const seen = new Set(); ROWS = r.filter(x => { const k = [x.datetime, x.name, x.cls, x.unit, x.section, x.score, x.total, x.time].join("|"); if (seen.has(k)) return false; seen.add(k); return true; }); render(); });
