@@ -16,8 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Thai:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/roy.css?v=20261216a11y">
-<link rel="stylesheet" href="css/arcade.css?v=20261217d">
-<link rel="stylesheet" href="css/hero.css?v=20261220b">
+<link rel="stylesheet" href="/p6-maths/games/games.css?v=20261220g4">
 </head>
 <body>
 <header class="topbar">
@@ -26,7 +25,7 @@
 </header>
 <main class="ar-page">
   <div class="backbar no-print"><a class="backbtn" href="arcade.html">⬅ <span>Back to the Arcade</span></a> <a class="backbtn" href="index.html">⬅ <span>Back to all units</span></a></div>
-  <div class="ar-head"><h1>🗺️ Thailand Map Game<span class="th" lang="th">เกมแผนที่ประเทศไทย</span></h1><button class="ar-th" id="arTh" type="button">🇹🇭 ไทย</button></div>
+  <div class="ar-head"><h1>🗺️ Thailand Map Game<span class="th" lang="th" data-en="Thailand Map Game">เกมแผนที่ประเทศไทย</span></h1><button class="ar-th" id="arTh" type="button">🇹🇭 ไทย</button></div>
   <div class="tm-bars" id="tmModes"></div>
   <div class="tm-bars" id="tmRegions"></div>
   <div class="ar-hud" id="tmHud"></div>
@@ -36,9 +35,18 @@
 <script src="js/config.js?v=20261217s"></script>
 <script src="js/common.js?v=20261216t"></script>
 <script src="js/thai.js?v=2026121301"></script>
-<script src="js/answer-check.js?v=20261217qh"></script>
-<script src="js/arcade.js?v=20261220h"></script>
-<script src="js/thmap-data.js?v=20261220a"></script>
-<script src="js/thmap.js?v=20261220b"></script>
+<script src="/p6-maths/games/lang.js?v=20261220g4"></script>
+<script src="/p6-maths/games/answer-check.js?v=20261220g4"></script>
+<script src="js/arcade-data.js?v=20261217a"></script>
+<script src="/p6-maths/games/arcade.js?v=20261220g4"></script>
+<script src="/p6-maths/games/thmap-data.js?v=20261220g4"></script>
+<script src="/p6-maths/games/thmap-zh.js?v=20261220g4"></script>
+<script src="/p6-maths/games/thmap.js?v=20261220g4"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (typeof renderStudentBar === "function") renderStudentBar();
+  if (typeof getStudent === "function" && !getStudent() && typeof askName === "function") askName();
+});
+</script>
 </body>
 </html>
