@@ -159,7 +159,7 @@
     if (jawDrop > s * 0.05) { ctx.beginPath(); ctx.moveTo(-s * 0.28, s * 0.38 + jawDrop * 0.3); ctx.lineTo(s * 0.28, s * 0.38 + jawDrop * 0.3); ctx.stroke(); }
     ctx.restore();
     label("skull", { x: eyeMid.x, y: eyeMid.y - s * 0.62 }, W);
-    if (jawDrop > s * 0.05) label("jaw", { x: mouth.x, y: mouth.y + s * 0.5 + jawDrop }, W);
+    if (jawDrop > s * 0.05) label("jaw", { x: mouth.x - s * 1.1, y: mouth.y + s * 0.35 }, W);
   }
 
   function body(P, W) {
@@ -189,8 +189,8 @@
       ctx.restore();
     }
     label("ribs", lerp(neck, hips, 0.3), W);
-    label("spine", lerp(neck, hips, 0.62), W);
-    label("clavicle", lerp(neck, rS, 0.55), W);
+    label("spine", lerp(neck, hips, 0.7), W);
+    label("clavicle", { x: lS.x - sw * 0.15, y: lS.y - sw * 0.2 }, W);
     // pelvis
     if (ok(lH, rH)) {
       const hw = dist(lH, rH);
@@ -202,7 +202,7 @@
       ctx.shadowBlur = 0; ctx.fillStyle = "#061323";
       [-1, 1].forEach(k => { ctx.beginPath(); ctx.ellipse(k * hw * 0.32, hw * 0.12, hw * 0.12, hw * 0.09, 0, 0, Math.PI * 2); ctx.fill(); });
       ctx.restore();
-      label("pelvis", { x: hips.x, y: hips.y - dist(lH, rH) * 0.9 }, W);
+      label("pelvis", { x: hips.x, y: hips.y + dist(lH, rH) * 0.8 }, W);
     }
     // arms
     [[11, 13, 15], [12, 14, 16]].forEach(([s, e, wr], k) => {
