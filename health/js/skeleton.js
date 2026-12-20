@@ -118,7 +118,7 @@
   }
   function label(key, at, W) {
     if (!labels || !at) return;
-    const b = BONES[key], fs = Math.max(13, W / 55);
+    const b = BONES[key], fs = Math.max(W / 55, 12 * W / Math.max(1, cv.clientWidth));
     const en = b[0].replace(/ \(.+\)/, ""), th = thOn() ? b[1] : "";
     ctx.save(); ctx.shadowBlur = 0;
     ctx.font = `800 ${fs}px "Plus Jakarta Sans",sans-serif`;
@@ -159,7 +159,7 @@
     if (jawDrop > s * 0.05) { ctx.beginPath(); ctx.moveTo(-s * 0.28, s * 0.38 + jawDrop * 0.3); ctx.lineTo(s * 0.28, s * 0.38 + jawDrop * 0.3); ctx.stroke(); }
     ctx.restore();
     label("skull", { x: eyeMid.x, y: eyeMid.y - s * 0.62 }, W);
-    if (jawDrop > s * 0.05) label("jaw", { x: mouth.x - s * 1.1, y: mouth.y + s * 0.35 }, W);
+    if (jawDrop > s * 0.05) label("jaw", { x: mouth.x + s * 1.1, y: mouth.y + s * 0.2 }, W);
   }
 
   function body(P, W) {
