@@ -7,6 +7,7 @@ let secIdx = 0;
 let act = "learn";
 let mode = "";               // "" = a lesson, "practice", "test" or "battle" = whole-unit modes
 let cleanup = null;          // stops timers when leaving an activity
+let cardIdx = 0, startIdx = 0;  // which card or question is open (for the book path and the Step bar)
 
 const ACTS = [
   { id: "learn", e: "📘", name: "Learn", th: "เรียนรู้", has: s => s.learn && s.learn.length },
@@ -51,9 +52,12 @@ function readHash() {
   if (!isNaN(s) && DATA.sections[s]) secIdx = s;
   if (ACTS.some(a => a.id === h.get("a"))) act = h.get("a");
   mode = ["practice", "test", "battle"].includes(h.get("m")) ? h.get("m") : "";
+  const c = parseInt(h.get("c"), 10); startIdx = cardIdx = c > 0 ? c - 1 : 0;
 }
 window.addEventListener("hashchange", () => { if (DATA && !window.TEST_RUNNING) { readHash(); renderTabs(); go(); } });
-function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}`); }
+function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}${cardIdx ? `&c=${cardIdx + 1}` : ""}`); }
+function takeStart(n) { const v = Math.max(0, Math.min(startIdx, n - 1)); startIdx = 0; return v; }
+function noteCard(i) { cardIdx = i; writeHash(); markBook(); }
 
 function renderTabs() {
   document.getElementById("unitBar").innerHTML = `
@@ -78,7 +82,7 @@ function renderTabs() {
   const select = document.getElementById("lessonSelect");
   function openLesson(i, mobile) {
     if (!leaveOk()) { select.value = mode ? "" : secIdx; return; }
-    mode = ""; secIdx = i; act = firstAct(); renderTabs(); go();
+    mode = ""; secIdx = i; act = firstAct(); cardIdx = startIdx = 0; renderTabs(); go();
     (mobile ? document.getElementById("lessonSelect") : lessons.querySelector(".tab.on")).focus({ preventScroll: true });
   }
   select.onchange = () => openLesson(+select.value, true);
@@ -89,9 +93,9 @@ function renderTabs() {
   const list = ACTS.filter(a => a.has(sec));
   if (!list.some(a => a.id === act)) act = list[0].id;
   const seen = new Set(store.get(`seen_${UNIT_ID}`, []));
-  acts.innerHTML = list.map(a =>
-    `<button class="act ${a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}" aria-pressed="${a.id === act}"><span class="e" aria-hidden="true">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
-  document.querySelectorAll(".act").forEach(b => b.onclick = () => { act = b.dataset.a; renderTabs(); go(); });
+  acts.innerHTML = bookPath(sec, list, seen);   // the book path: Learn cards, book activities by page, then practise and play
+  acts.querySelectorAll("[data-bp]").forEach(b => b.onclick = () => { mode = ""; act = b.dataset.bp; cardIdx = startIdx = +b.dataset.c; renderTabs(); go(); });
+  acts.querySelectorAll(".act").forEach(b => b.onclick = () => { act = b.dataset.a; cardIdx = startIdx = 0; renderTabs(); go(); });
   renderBackBars();
 }
 // The same two back buttons as every T. Roy site, at the top and the bottom of the page:
@@ -121,7 +125,8 @@ function go(first) {
     ({ learn: Learn, words: Words, book: s => Exercises(s, "book"), wb: s => Exercises(s, "wb"), speak: Speak, spell: Spell,
        flash: Flash, match: Match, sort: Sort, build: Build, quiz: Quiz, battle: Battle })[act](sec);
   }
-  if (!first) window.scrollTo({ top: document.getElementById("unitBar").offsetTop - 10, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  if (!first) { const v = document.getElementById("bookBar") || view(); window.scrollTo({ top: Math.max(0, v.getBoundingClientRect().top + window.scrollY - 70), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }
+  renderBookBar();
 }
 
 // "Next activity" button at the end of an activity (and "Next lesson" at the end of a lesson)
@@ -139,8 +144,63 @@ function wireNextAct() {
     if (k >= 0 && k < list.length - 1) act = list[k + 1].id;
     else if (secIdx < DATA.sections.length - 1) { secIdx++; act = firstAct(); }
     else mode = "practice";
-    renderTabs(); go();
+    cardIdx = startIdx = 0; renderTabs(); go();
   };
+}
+
+// ---------- Book path: the lesson in book order, with page numbers (left side), and the Step bar above the lesson ----------
+const BOOK_ACTS = ["learn", "book", "wb"];
+const pgText = p => String(p || "").replace(/📖\s*/, "").replace(/^Book\s+/i, "").trim();
+const pgNums = arr => arr.flatMap(x => String(x || "").match(/\d+/g) || []).map(Number);
+function pgRange(arr) { const n = pgNums(arr); if (!n.length) return ""; const a = Math.min(...n), b = Math.max(...n); return a === b ? `p.${a}` : `p.${a} to ${b}`; }
+const exBase = e => plain(e).split(":")[0].trim();
+const exChip = (e, k) => { const t = plain(e).split(":").slice(1).join(":").trim(); if (!t) return String(k + 1); const m = t.match(/(\d+)\s*$/); return m ? m[1] : (t.length > 9 ? t.slice(0, 8) + "…" : t); };
+function bookSteps(sec) {
+  const out = [];
+  (sec.learn || []).forEach((c, i) => out.push({ a: "learn", i, p: pgText(c.page) }));
+  (sec.book || []).forEach((q, i) => out.push({ a: "book", i, p: q.page ? "p." + q.page : "" }));
+  (sec.wb || []).forEach((q, i) => out.push({ a: "wb", i, p: q.page ? "Workbook p." + q.page : "" }));
+  return out;
+}
+function bookPath(sec, list, seen) {
+  const L = sec.learn || [];
+  const on = (a, i) => !mode && act === a && cardIdx === i ? " on" : "";
+  const learn = L.map((c, i) => `<button class="bp-item${on("learn", i)}" data-bp="learn" data-c="${i}"><span class="bp-n">${i + 1}</span><span class="bp-t">${esc(short(c.title, 42))}</span>${c.page ? `<span class="bp-p">${esc(pgText(c.page))}</span>` : ""}</button>`).join("");
+  const exRows = which => {
+    const Q = sec[which] || [], rows = [];
+    Q.forEach((q, i) => { const key = q.page + "|" + exBase(q.ex); let r = rows.find(x => x.key === key); if (!r) { r = { key, page: q.page, name: exBase(q.ex) || "Activity", items: [] }; rows.push(r); } r.items.push(i); });
+    return rows.map(r => `<div class="bp-ex${r.items.some(i => on(which, i)) ? " on" : ""}"><button class="bp-item${r.items.length === 1 ? on(which, r.items[0]) : ""}" data-bp="${which}" data-c="${r.items[0]}"><span class="bp-t">${esc(short(r.name, 40))}</span>${r.page ? `<span class="bp-p">p.${r.page}</span>` : ""}</button>${r.items.length > 1 ? `<div class="bp-chips">${r.items.map((i, k) => `<button class="bp-chip${on(which, i)}" data-bp="${which}" data-c="${i}" aria-label="${esc(plain(Q[i].ex))}">${esc(exChip(Q[i].ex, k))}</button>`).join("")}</div>` : ""}</div>`).join("");
+  };
+  const games = list.filter(a => !BOOK_ACTS.includes(a.id)).map(a =>
+    `<button class="act ${!mode && a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}"><span class="e" aria-hidden="true">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
+  const grp = (key, title, sub, body) => `<details class="bp-group" data-g="${key}"${(key === "play" ? !BOOK_ACTS.includes(act) : act === key) ? " open" : ""}><summary class="bp-h">${title}${sub ? ` <small>${sub}</small>` : ""}</summary><div class="bp-body">${body}</div></details>`;
+  return `<div class="bpath">
+    ${L.length ? grp("learn", "📘 " + U("Learn", "เรียนรู้"), pgRange(L.map(c => c.page)), learn) : ""}
+    ${(sec.book || []).length ? grp("book", "📖 " + U("Book activities", "กิจกรรมในหนังสือ"), pgRange(sec.book.map(q => q.page)), exRows("book")) : ""}
+    ${(sec.wb || []).length ? grp("wb", "📒 " + U("Workbook", "แบบฝึกหัด"), pgRange(sec.wb.map(q => q.page)), exRows("wb")) : ""}
+    ${games ? grp("play", "🎮 " + U("Practise and play", "ฝึกและเล่น"), "", `<div class="bp-games">${games}</div>`) : ""}</div>`;
+}
+function markBook() {
+  document.querySelectorAll("#acts [data-bp]").forEach(b => b.classList.toggle("on", !mode && b.dataset.bp === act && +b.dataset.c === cardIdx && !(b.classList.contains("bp-item") && b.nextElementSibling)));
+  document.querySelectorAll("#acts .bp-ex").forEach(r => r.classList.toggle("on", !!r.querySelector(".bp-chip.on, .bp-item.on")));
+  renderBookBar();
+}
+function renderBookBar() {
+  let bar = document.getElementById("bookBar");
+  if (!bar) { bar = document.createElement("div"); bar.id = "bookBar"; bar.className = "no-print"; view().parentNode.insertBefore(bar, view()); }
+  const sec = DATA && DATA.sections[secIdx];
+  const steps = sec ? bookSteps(sec) : [];
+  const k = steps.findIndex(x => x.a === act && x.i === cardIdx);
+  if (mode || k < 0) { bar.innerHTML = ""; return; }
+  const st = steps[k], nextSec = DATA.sections[secIdx + 1], prevSec = DATA.sections[secIdx - 1];
+  const nextLbl = k < steps.length - 1 ? U("Next", "ถัดไป") + " ➡" : nextSec ? U("Next lesson", "บทถัดไป") + " ➡" : "";
+  const backLbl = k > 0 ? "⬅ " + U("Back", "ย้อนกลับ") : prevSec ? "⬅ " + U("Last lesson", "บทก่อน") : "";
+  bar.innerHTML = `<div class="bookbar"><button class="bb-btn" id="bbBack" ${backLbl ? "" : "disabled"}>${backLbl || "⬅"}</button>
+    <div class="bb-mid"><b>📖 ${esc(st.p || pgText(sec.pages))}</b> · ${U(`Step ${k + 1} of ${steps.length}`, `ขั้นที่ ${k + 1} จาก ${steps.length}`)}<span class="bb-track"><i style="width:${Math.round((k + 1) / steps.length * 100)}%"></i></span></div>
+    <button class="bb-btn next" id="bbNext" ${nextLbl ? "" : "disabled"}>${nextLbl || "➡"}</button></div>`;
+  const jump = (s2, a, i) => { secIdx = s2; act = a; cardIdx = startIdx = i; mode = ""; renderTabs(); go(); };
+  document.getElementById("bbNext").onclick = () => { if (k < steps.length - 1) jump(secIdx, steps[k + 1].a, steps[k + 1].i); else if (nextSec) { const ns = bookSteps(nextSec)[0]; jump(secIdx + 1, ns ? ns.a : ACTS.find(a => a.has(nextSec)).id, 0); } };
+  document.getElementById("bbBack").onclick = () => { if (k > 0) jump(secIdx, steps[k - 1].a, steps[k - 1].i); else if (prevSec) { const ps = bookSteps(prevSec); const l = ps[ps.length - 1]; if (l) jump(secIdx - 1, l.a, l.i); } };
 }
 
 function header(sec, title, extra) {
@@ -178,8 +238,8 @@ const on = (id, f) => { const el = document.getElementById(id); if (el) el.oncli
 
 // =============== LEARN (teaching cards: blue) ===============
 function Learn(sec) {
-  let i = 0;
   const cards = sec.learn;
+  let i = takeStart(cards.length);
   function draw() {
     const c = cards[i];
     view().innerHTML = `<div class="panel">${header(sec, U("📘 Learn", "เรียนรู้"))}${withSide(`
@@ -199,6 +259,7 @@ function Learn(sec) {
     onJump(k => { i = k; draw(); });
     on("lp", () => { i--; draw(); });
     on("ln", () => { i++; draw(); });
+    noteCard(i);
     wireNextAct();
   }
   draw();
@@ -235,7 +296,7 @@ function Words(sec) {
 function Exercises(sec, which) {
   const qs = sec[which];
   const isWB = which === "wb";
-  let i = 0, hint = false, shown = 0, ans = false, picked = -1;
+  let i = takeStart(qs.length), hint = false, shown = 0, ans = false, picked = -1;
   const title = isWB ? U("📒 Workbook", "แบบฝึกหัด") : U("📖 Book Activities", "กิจกรรมในหนังสือ");
   function draw() {
     const q = qs[i];
@@ -277,6 +338,7 @@ function Exercises(sec, which) {
     view().querySelectorAll(".chbtn").forEach(b => b.onclick = () => { picked = +b.dataset.k; draw(); });
     onJump(k => { i = k; reset(); });
     wireNextAct();
+    noteCard(i);
   }
   function reset() { shown = 0; hint = false; ans = false; picked = -1; if (window.DrawPad) DrawPad.clear(); draw(); }
   draw();
