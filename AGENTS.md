@@ -105,3 +105,8 @@ These come from Lawrence's own messages. Newer rules here win over older notes i
 - **Live checks:** check every change live on a laptop width (about 1366 px) and a phone width (about 400 px).
 - **Shared Scores tab (Dec 16 2026):** Maths, Arts, English and Health all log to the Scores tab. English rows have a Section starting "English" and a Unit starting "Eng " (e.g. "Eng 5"); Health rows have a Section starting "Health". Each site's leaderboard and teacher page keep only their own rows. Keep this tagging when you touch logging.
 - **Readable colours:** question, answer and teaching text colours were deepened to pass 4.5:1 contrast (Dec 16 2026). Don't lighten them again.
+
+## Winter night look (25 Dec 2026, Lawrence: "a good, nice themed look", not plain AI style)
+
+- css/winter.css is loaded LAST on every page (just before </head>): starry night sky, dark glass top bar, gold main buttons; lessons, tests and game pages sit on light paper. Same file on all four class sites; copy it to each when you change it and bump its ?v=.
+- During a Unit Test, links to other pages (Games, Leaderboard) ask our own kind question (tests.js linkGuard) instead of the browser's "Leave site?" box, which scared pupils.
