@@ -375,21 +375,18 @@ function Speak(sec) {
     const body = it.t === "model"
       ? `<div class="speak-card model"><div class="tag">🔊 ${U("Listen and repeat", "ฟังแล้วพูดตาม")}</div>
            <div class="speak-line">${tb(it.s)}</div>
-           <div class="btnrow"><button class="bigbtn say" data-say="${esc(plain(it.s))}">🔊 ${U("Listen", "ฟัง")}</button><button class="bigbtn say grey" data-slow="1" data-say="${esc(plain(it.s))}">🐢 ${U("Slow", "ช้า")}</button>
-           <button class="bigbtn orange" id="mic">🎤 ${U("Say it", "พูดเลย")}</button></div><div id="micBox"></div></div>`
+           <div class="btnrow"><button class="bigbtn say" data-say="${esc(plain(it.s))}">🔊 ${U("Listen", "ฟัง")}</button><button class="bigbtn say grey" data-slow="1" data-say="${esc(plain(it.s))}">🐢 ${U("Slow", "ช้า")}</button></div></div>`
       : `<div class="speak-card turn"><div class="tag">🙋 ${U("Your turn", "ตาของนักเรียน")}</div>
            <div class="speak-line">${sayBtns(it.q)} ${tb(it.q)}</div>
            ${it.starter ? `<div class="starter">✏️ ${tb(it.starter)}</div>` : ""}
            ${ex ? `<div class="answer-box">${U("Example answer:", "ตัวอย่างคำตอบ")} <b>${tb(it.example)}</b> ${sayBtns(it.example)}</div>` : ""}
-           <div class="btnrow"><button class="bigbtn ${ex ? "grey" : "green"}" id="exb">${ex ? U("🙈 Hide example", "ซ่อนตัวอย่าง") : U("👀 Example answer", "ดูตัวอย่างคำตอบ")}</button>
-           <button class="bigbtn orange" id="mic">🎤 ${U("Say my answer", "พูดคำตอบของฉัน")}</button></div><div id="micBox"></div></div>`;
+           <div class="btnrow"><button class="bigbtn ${ex ? "grey" : "green"}" id="exb">${ex ? U("🙈 Hide example", "ซ่อนตัวอย่าง") : U("👀 Example answer", "ดูตัวอย่างคำตอบ")}</button></div></div>`;
     view().innerHTML = `<div class="panel">${header(sec, U("🗣️ Speak", "ฝึกพูด"))}${withSide(`
       ${sp.tip && i === 0 ? `<div class="hint-box">💡 ${tb(sp.tip)}</div>` : ""}
       ${body}
       <p class="small">🎤 ${U("The microphone check only works in some browsers. Nothing is recorded or saved.", "การตรวจด้วยไมโครโฟนใช้ได้ในบางเบราว์เซอร์ ไม่มีการบันทึกเสียง")}</p>
       ${backNext(i, items.length, ["sp", "sn"])}`,
       sideList(U("🗣️ All sentences", "ทุกประโยค"), items.map(x => (x.t === "model" ? "🔊 " : "🙋 ") + short(x.t === "model" ? x.s : x.q, 36)), i))}</div>`;
-    on("mic", () => listen(it.t === "model" ? it.s : "", document.getElementById("micBox")));
     on("exb", () => { ex = !ex; draw(); });
     on("sp", () => { i--; ex = false; draw(); });
     on("sn", () => { i++; ex = false; draw(); });
