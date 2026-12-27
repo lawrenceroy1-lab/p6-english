@@ -43,7 +43,7 @@ function cardGallery(item, alt, cls) {
   const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src) === i);
   if (!unique.length) return "";
   const [hero,...tiles] = unique;
-  return `<figure class="picture-gallery"><a class="picture-hero" href="${esc(hero.src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${img(hero.src, hero.alt, cls)}</a>${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
+  return `<figure class="picture-gallery"><a class="picture-hero" href="${esc(hero.src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${img(hero.src, hero.alt, cls)}</a>${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
 }
 
 // ---------- Load ----------
@@ -390,7 +390,7 @@ function Learn(sec) {
         <span class="tag ${c.tag === "Example" ? "ex" : ""}">${esc(c.tag || "Learn")}</span>
         ${c.page ? `<span class="badge pg">${c.page}</span>` : ""}
         <h3>${tb(c.title)}</h3>
-        ${cardGallery(c, c.title, "limg")}
+        ${cardGallery(c, c.imageAlt || c.title, "limg")}
         ${(c.lines || []).map(l => `<p>${tb(l)}</p>`).join("")}
         ${c.table ? `<div class="tscroll"><table class="t">${c.table.map((r, k) => `<tr>${r.map(x => k === 0 ? `<th>${x}</th>` : `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
         ${c.examples ? `<div class="exlist">${c.examples.map(x => `<div class="exline">${sayBtns(x)}<span>${tb(x)}</span></div>`).join("")}</div>` : ""}
@@ -414,7 +414,7 @@ function Words(sec) {
     const w = ws[i];
     view().innerHTML = `<div class="panel">${header(sec, U("🖼️ Word Cards", "บัตรคำศัพท์"))}${withSide(`
       <div class="word-card">
-        <div class="wpic">${w.img ? cardGallery(w, w.w) : `<div class="wemoji">${w.emoji || "📝"}</div>`}</div>
+        <div class="wpic">${w.img ? cardGallery(w, w.imageAlt || w.w) : `<div class="wemoji">${w.emoji || "📝"}</div>`}</div>
         <div class="wtext">
           <div class="wword">${esc(w.w)} ${sayBtns(w.w)}</div>
           <div class="wpos">${esc(w.pos)}</div>
