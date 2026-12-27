@@ -43,3 +43,19 @@
 .unit-wrap .picture-gallery { margin: 0; min-width: 0; text-align: center; }
 .unit-wrap .picture-gallery .picture-tiles { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .unit-wrap .picture-gallery .picture-tiles img { display: block; width: 76px; height: 58px; object-fit: contain; border-radius: 9px; border: 1px solid var(--line); }
+
+/* A single lesson gallery keeps technical labels legible; full-size hero accessible by tap. */
+.unit-wrap .picture-hero { display: block; max-width: 100%; text-decoration: none; border-radius: 14px; }
+.unit-wrap .picture-hero:focus-visible { outline: 3px solid var(--teach); outline-offset: 3px; }
+.unit-wrap .picture-gallery img.limg { max-width: min(100%, 720px); height: auto; margin: 8px auto 4px; object-fit: contain; }
+.unit-wrap .picture-zoom-note { display: block; font-size: .68em; color: var(--muted); font-weight: 700; margin: 4px 0 8px; }
+.unit-wrap .picture-gallery .picture-tiles a { display: inline-flex; min-height: 44px; align-items: center; }
+@media (max-width: 480px) {
+  .unit-wrap .learn-card { min-width: 0; overflow-wrap: anywhere; }
+  .unit-wrap .learn-card .badge.pg { float: none; display: inline-block; margin: 4px 0 0 4px; max-width: 100%; white-space: normal; }
+  .unit-wrap .picture-gallery { width: 100%; }
+  .unit-wrap .picture-gallery .picture-tiles { gap: 6px; }
+  .unit-wrap .learn-card .tscroll { max-width: 100%; overflow-x: auto; }
+  .unit-wrap .learn-card table.t { width: 100%; table-layout: fixed; }
+  .unit-wrap .learn-card table.t td, .unit-wrap .learn-card table.t th { padding: 6px; overflow-wrap: anywhere; }
+}

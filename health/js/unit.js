@@ -1,7 +1,9 @@
 // Unit page: loads content/unitXX.json. Each tab is one book lesson; each lesson has its own activities.
 
 const params = new URLSearchParams(location.search);
-const UNIT_ID = params.get("u") || "01";
+const requestedUnit = params.get("u") || "01";
+const normalUnit = /^\d{1,2}$/.test(requestedUnit) ? requestedUnit.padStart(2, "0") : requestedUnit;
+const UNIT_ID = ["01","02","03","04","05","06"].includes(normalUnit) ? normalUnit : "01";
 let DATA = null;
 let secIdx = 0;
 let act = "learn";
@@ -39,7 +41,7 @@ function cardGallery(item, alt, cls) {
   const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src) === i);
   if (!unique.length) return "";
   const [hero,...tiles] = unique;
-  return `<figure class="picture-gallery">${img(hero.src, hero.alt, cls)}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
+  return `<figure class="picture-gallery"><a class="picture-hero" href="${esc(hero.src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${img(hero.src, hero.alt, cls)}</a>${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
 }
 
 // ---------- Load ----------
