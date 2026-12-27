@@ -33,6 +33,17 @@ const unitName = d => isNaN(+d.unit) ? d.title : `Unit ${Number(d.unit)}: ${d.ti
 const fig = () => "";                       // (maths diagrams: not used on the English site)
 const img = (src, alt, cls) => src ? `<img class="${cls || "wimg"}" src="${src}" alt="${esc(alt || "")}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : "";
 
+// One gallery per illustrated card. The existing primary image remains the hero;
+// only genuine extra image references, if supplied, appear as small tiles.
+function cardGallery(item, alt, cls) {
+  const images = [item.img, ...(Array.isArray(item.gallery) ? item.gallery : []), ...(Array.isArray(item.imageVariants) ? item.imageVariants : [])]
+    .filter(Boolean).map(x => typeof x === "string" ? {src:x, alt} : {src:x.src || x.img, alt:x.alt || alt}).filter(x => x.src);
+  const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src) === i);
+  if (!unique.length) return "";
+  const [hero,...tiles] = unique;
+  return `<figure class="picture-gallery">${img(hero.src, hero.alt, cls)}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
+}
+
 // ---------- Load ----------
 fetch(`content/unit${UNIT_ID}.json`, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(); return r.json(); })
@@ -148,6 +159,7 @@ function printedLink(book, page) {
   return "#b=" + book + "&p=" + page + (teach ? "&a=learn&c=0" : "&k=0");
 }
 function printedControls(book, page) {
+  renderBackBars();
   document.querySelectorAll("#tabs .menu-page").forEach(row => {
     row.setAttribute("aria-current", row.dataset.book === book && +row.dataset.page === page ? "page" : "false");
   });
@@ -193,7 +205,7 @@ function menuIcon(name) {
 
 function renderTabs() {
   const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
-  document.getElementById("unitBar").innerHTML = (window.drawitLink ? drawitLink(UNIT_ID) : "") + `<a class="ubtn arcade" href="arcade.html?u=${UNIT_ID}">🎮 ${U("Games", "เกม")}</a>` + thaiSwitch();
+  document.getElementById("unitBar").innerHTML = (window.drawitLink ? drawitLink(UNIT_ID) : "") + thaiSwitch();
   document.getElementById("thSw").onclick = () => {
     if (window.TEST_RUNNING) return alert("Please finish the Unit Test first.");
     store.set("thai", !thaiOn()); BANK = null; readHash(); renderTabs(); go();
@@ -239,6 +251,7 @@ function renderTabs() {
       <button class="pgame ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
       ${isTeacher() ? `<button class="pgame ${mode === "battle" ? "on" : ""}" data-m="battle">🏆 Class Battle</button>` : ""}
       <a class="pgame" href="leaderboard.html?u=${UNIT_ID}">${U("🏅 Leaderboard", "อันดับคะแนน")}</a>
+      <a class="pgame" href="arcade.html?u=${UNIT_ID}">${U("🎮 Game Arcade", "เกมสะสมคะแนน")}</a>
     </div>
     ${games.length ? `<div class="pgsub">${U(`Games: ${esc(sec.short || sec.title)}`, "เกมของบทนี้")}</div>
     <div class="pgrid">${games.map(a => `<button class="pgame ${!mode && a.id === act ? "on" : ""}" data-a="${a.id}">${a.e} ${U(a.name, a.th)}</button>`).join("")}</div>` : ""}
@@ -256,7 +269,10 @@ function renderTabs() {
 // The same two back buttons as every T. Roy site, at the top and the bottom of the page:
 // "Back to all units" (home page) always, "Back to unit" (first activity of the first lesson) when you are inside the unit.
 function renderBackBars() {
-  const inside = !!mode || (PATH.length ? stepNow() !== 0 : (secIdx !== 0 || act !== firstAct()));
+  const printedHash = new URLSearchParams(location.hash.slice(1));
+  const firstPage = [...PRINTED.sb.keys()].sort((a,b)=>a-b)[0];
+  const insidePage = printedHash.has("b") && (printedHash.get("b") !== "sb" || Number(printedHash.get("p")) !== firstPage || +printedHash.get("c") > 0 || +printedHash.get("k") > 0);
+  const inside = !!mode || insidePage || (PATH.length ? stepNow() !== 0 : (secIdx !== 0 || act !== firstAct()));
   const bar = bottom => `<div class="backbar no-print${bottom ? " bottom" : ""}"><a class="backbtn" href="index.html#all-units" data-main>⬅ ${U("Back to all units", "กลับไปทุกหน่วย")}</a>${inside ? `<button class="backbtn unit" data-unit>⬅ ${U("Back to unit", "กลับหน้าบทเรียน")}</button>` : ""}</div>`;
   document.getElementById("backTop").innerHTML = bar(false);
   document.getElementById("backBottom").innerHTML = bar(true);
@@ -351,10 +367,12 @@ function onJump(f) {
   const on = view().querySelector(".sidelist button.on");
   if (on && on.parentElement.scrollHeight > on.parentElement.clientHeight) on.parentElement.scrollTop = Math.max(0, on.offsetTop - 80);
 }
-function backNext(i, n, ids) {
+function backNext(i, n, ids, kind) {
+  const back = kind === "card" ? U("⬅ Previous card", "บัตรก่อนหน้า") : kind === "question" ? U("⬅ Previous question", "ข้อก่อนหน้า") : U("⬅ Back", "ย้อนกลับ");
+  const next = kind === "card" ? U("Next card ➡", "บัตรถัดไป") : kind === "question" ? U("Next question ➡", "ข้อถัดไป") : U("Next ➡", "ถัดไป");
   return `<div class="btnrow">
-    <button class="bigbtn grey" id="${ids[0]}" ${i === 0 ? "disabled" : ""}>${U("⬅ Back", "ย้อนกลับ")}</button>
-    ${i < n - 1 ? `<button class="bigbtn" id="${ids[1]}">${U("Next ➡", "ถัดไป")}</button>` : nextActBtn()}</div>`;
+    <button class="bigbtn grey" id="${ids[0]}" ${i === 0 ? "disabled" : ""}>${back}</button>
+    ${i < n - 1 ? `<button class="bigbtn" id="${ids[1]}">${next}</button>` : nextActBtn()}</div>`;
 }
 const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
 
@@ -370,13 +388,13 @@ function Learn(sec) {
         <span class="tag ${c.tag === "Example" ? "ex" : ""}">${esc(c.tag || "Learn")}</span>
         ${c.page ? `<span class="badge pg">${c.page}</span>` : ""}
         <h3>${tb(c.title)}</h3>
-        ${img(c.img, c.title, "limg")}
+        ${cardGallery(c, c.title, "limg")}
         ${(c.lines || []).map(l => `<p>${tb(l)}</p>`).join("")}
         ${c.table ? `<div class="tscroll"><table class="t">${c.table.map((r, k) => `<tr>${r.map(x => k === 0 ? `<th>${x}</th>` : `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
         ${c.examples ? `<div class="exlist">${c.examples.map(x => `<div class="exline">${sayBtns(x)}<span>${tb(x)}</span></div>`).join("")}</div>` : ""}
         ${c.note ? `<div class="hint-box">💡 ${tb(c.note)}</div>` : ""}
       </div>
-      ${backNext(i, cards.length, ["lp", "ln"])}
+      ${backNext(i, cards.length, ["lp", "ln"], "card")}
       <div class="dots">Card ${i + 1} of ${cards.length}</div>`, sideList(U("📘 All cards", "ทุกบัตร"), cards.map(c => plain(c.title)), i))}</div>`;
     onJump(k => { i = k; draw(); });
     on("lp", () => { i--; draw(); });
@@ -394,7 +412,7 @@ function Words(sec) {
     const w = ws[i];
     view().innerHTML = `<div class="panel">${header(sec, U("🖼️ Word Cards", "บัตรคำศัพท์"))}${withSide(`
       <div class="word-card">
-        <div class="wpic">${w.img ? img(w.img, w.w) : `<div class="wemoji">${w.emoji || "📝"}</div>`}</div>
+        <div class="wpic">${w.img ? cardGallery(w, w.w) : `<div class="wemoji">${w.emoji || "📝"}</div>`}</div>
         <div class="wtext">
           <div class="wword">${esc(w.w)} ${sayBtns(w.w)}</div>
           <div class="wpos">${esc(w.pos)}</div>
@@ -453,7 +471,7 @@ function Exercises(sec, which) {
             ${q.kind === "open" ? `<div class="small">${U("Your answer can be different. That's OK!", "คำตอบของนักเรียนอาจต่างได้ ไม่เป็นไร")}</div>` : ""}</div>` : ""}
         </div>
       </div>
-      ${backNext(i, qs.length, ["gp", "gn"])}
+      ${backNext(i, qs.length, ["gp", "gn"], "question")}
       <div class="dots">Question ${i + 1} of ${qs.length}</div>`,
       sideList(isWB ? U("📒 All questions", "ทุกข้อ") : U("📖 All questions", "ทุกข้อ"), qs.map(x => `${plain(x.ex).replace(/:.*/, "")} · ${short(x.q, 30)}`), i))}</div>`;
     on("gh", () => { hint = true; draw(); });
@@ -469,28 +487,7 @@ function Exercises(sec, which) {
   draw();
 }
 
-// =============== SPEAK (model sentences, your turn, optional microphone check) ===============
-const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const words = s => plain(s).toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
-function listen(target, box) {
-  if (!Rec) { box.innerHTML = `<div class="pill">${U("This browser cannot listen. Try Chrome or Safari, or practise with a partner.", "เบราว์เซอร์นี้ฟังเสียงไม่ได้ ลองใช้ Chrome หรือ Safari หรือฝึกกับเพื่อน")}</div>`; return; }
-  const r = new Rec();
-  r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3;
-  box.innerHTML = `<div class="pill mic-on">🎤 ${U("Listening… speak now!", "กำลังฟัง… พูดได้เลย")}</div>`;
-  r.onresult = e => {
-    const alts = [...e.results[0]].map(a => a.transcript);
-    if (!target) { box.innerHTML = `<div class="fb-box good">👂 ${U("I heard:", "ได้ยินว่า")} <b>${esc(alts[0])}</b></div>`; return; }
-    const want = words(target);
-    const best = alts.map(a => { const got = new Set(words(a)); return { a, hit: want.filter(w => got.has(w)).length }; }).sort((x, y) => y.hit - x.hit)[0];
-    const pct = Math.round(best.hit / want.length * 100);
-    const got = new Set(words(best.a));
-    box.innerHTML = `<div class="fb-box ${pct >= 80 ? "good" : "bad"}">${pct >= 80 ? "🌟" : "💪"} <b>${pct}%</b> · ${U("I heard:", "ได้ยินว่า")} “${esc(best.a)}”
-      <div class="heard">${want.map(w => `<span class="${got.has(w) ? "ok" : "miss"}">${esc(w)}</span>`).join(" ")}</div>
-      <div class="small">${pct >= 80 ? U("Great speaking!", "พูดได้ดีมาก") : U("Listen again 🔊 and try once more.", "ฟังอีกครั้งแล้วลองใหม่")}</div></div>`;
-  };
-  r.onerror = () => { box.innerHTML = `<div class="pill">${U("I couldn't hear you. Allow the microphone and try again.", "ไม่ได้ยินเสียง กรุณาอนุญาตไมโครโฟนแล้วลองใหม่")}</div>`; };
-  r.start();
-}
+// =============== SPEAK (listen, repeat and practice with a partner) ===============
 function Speak(sec) {
   const sp = sec.speak;
   const items = sp.models.map(m => ({ t: "model", s: m })).concat(sp.turns.map(t => ({ t: "turn", ...t })));
@@ -509,7 +506,7 @@ function Speak(sec) {
     view().innerHTML = `<div class="panel">${header(sec, U("🗣️ Speak", "ฝึกพูด"))}${withSide(`
       ${sp.tip && i === 0 ? `<div class="hint-box">💡 ${tb(sp.tip)}</div>` : ""}
       ${body}
-      <p class="small">🎤 ${U("The microphone check only works in some browsers. Nothing is recorded or saved.", "การตรวจด้วยไมโครโฟนใช้ได้ในบางเบราว์เซอร์ ไม่มีการบันทึกเสียง")}</p>
+      <p class="small">💬 ${U("Say the sentence aloud, then practise with a partner.", "พูดประโยคออกเสียง แล้วฝึกกับเพื่อน")}</p>
       ${backNext(i, items.length, ["sp", "sn"])}`,
       sideList(U("🗣️ All sentences", "ทุกประโยค"), items.map(x => (x.t === "model" ? "🔊 " : "🙋 ") + short(x.t === "model" ? x.s : x.q, 36)), i))}</div>`;
     on("exb", () => { ex = !ex; draw(); });

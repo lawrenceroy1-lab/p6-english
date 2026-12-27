@@ -26,7 +26,7 @@ const AnswerCheck = (() => {
       .replace(/[๐-๙]/g, d => String("๐๑๒๓๔๕๖๗๘๙".indexOf(d)))
       .replace(/[‘’`]/g, "'").replace(/[“”]/g, '"')
       .replace(/\bpi\b/g, "π").replace(/[²³]/g, "")
-      .replace(/[−–—]/g, "-")
+      .replace(/[−–\u2014]/g, "-")
       .replace(/(\d)(?=(?:mm|cm|km|ml|kg|m|l|g)(?:[23])?\b)/g, "$1 ")
       .replace(/\b(mm|cm|km|m)[23]\b/g, "$1")             // 42 cm2 = 42 cm²
       .replace(/(\d),(?=\d{3}(?:\D|$))/g, "$1")          // 1,200 → 1200 (but "4, 11, 18" stays a list)

@@ -31,6 +31,17 @@ const unitName = d => isNaN(+d.unit) ? d.title : `Unit ${Number(d.unit)}: ${d.ti
 const fig = () => "";                       // (maths diagrams: not used on the Health site)
 const img = (src, alt, cls) => src ? `<img class="${cls || "wimg"}" src="${src}" alt="${esc(alt || "")}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : "";
 
+// One gallery per illustrated card. The existing primary image remains the hero;
+// only genuine extra image references, if supplied, appear as small tiles.
+function cardGallery(item, alt, cls) {
+  const images = [item.img, ...(Array.isArray(item.gallery) ? item.gallery : []), ...(Array.isArray(item.imageVariants) ? item.imageVariants : [])]
+    .filter(Boolean).map(x => typeof x === "string" ? {src:x, alt} : {src:x.src || x.img, alt:x.alt || alt}).filter(x => x.src);
+  const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src) === i);
+  if (!unique.length) return "";
+  const [hero,...tiles] = unique;
+  return `<figure class="picture-gallery">${img(hero.src, hero.alt, cls)}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
+}
+
 // ---------- Load ----------
 fetch(`content/unit${UNIT_ID}.json`, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(); return r.json(); })
@@ -57,7 +68,7 @@ function readHash() {
 window.addEventListener("hashchange", () => { if (DATA && !window.TEST_RUNNING) { readHash(); renderTabs(); go(); } });
 function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}${cardIdx ? `&c=${cardIdx + 1}` : ""}`); }
 function takeStart(n) { const v = Math.max(0, Math.min(startIdx, n - 1)); startIdx = 0; return v; }
-function noteCard(i) { cardIdx = i; writeHash(); markBook(); }
+function noteCard(i) { cardIdx = i; writeHash(); markBook(); renderBackBars(); }
 
 // Small, theme-neutral sidebar icons; decorative only (text carries the accessible name).
 function menuIcon(name) {
@@ -75,13 +86,19 @@ function menuIcon(name) {
 
 function renderTabs() {
   document.getElementById("unitBar").innerHTML = `
-    <button class="ubtn practice ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
-    <button class="ubtn test ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
-    ${isTeacher() ? `<button class="ubtn battle ${mode === "battle" ? "on" : ""}" data-m="battle">🏆 Class Battle</button>` : ""}
-    <a class="ubtn board" href="leaderboard.html?u=${UNIT_ID}">${U("🏅 Leaderboard", "อันดับคะแนน")}</a><a class="ubtn arcade" href="arcade.html?u=${UNIT_ID}">🎮 ${U("Games", "เกม")}</a>${window.drawitLink ? drawitLink(UNIT_ID) : ""}${thaiSwitch()}`;
+    <details class="bp-group" ${mode === "practice" || mode === "test" ? "open" : ""}><summary class="bp-h">${menuIcon("wb")}<span class="menu-label">${U("Practice and tests", "ฝึกทำและแบบทดสอบ")}</span></summary><div class="bp-body">
+      <button class="ubtn practice ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
+      <button class="ubtn test ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
+      <a class="ubtn board" href="leaderboard.html?u=${UNIT_ID}">${U("🏅 Leaderboard", "อันดับคะแนน")}</a>
+    </div></details>
+    <details class="bp-group" ${mode === "battle" ? "open" : ""}><summary class="bp-h">${menuIcon("games")}<span class="menu-label">${U("Games and tools", "เกมและเครื่องมือ")}</span></summary><div class="bp-body">
+      ${isTeacher() ? `<button class="ubtn battle ${mode === "battle" ? "on" : ""}" data-m="battle">🏆 Class Battle</button>` : ""}
+      <a class="ubtn arcade" href="arcade.html?u=${UNIT_ID}">🎮 ${U("Game Arcade", "เกมสะสมคะแนน")}</a>
+      ${window.drawitLink ? drawitLink(UNIT_ID) : ""}
+    </div></details>${thaiSwitch()}`;
   document.getElementById("thSw").onclick = () => {
     if (window.TEST_RUNNING) return alert("Please finish the Unit Test first.");
-    store.set("thai", !thaiOn()); BANK = null; renderTabs(); go();
+    store.set("thai", !thaiOn()); BANK = null; startIdx = cardIdx; renderTabs(); go();
   };
   const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
   document.querySelectorAll(".ubtn[data-m]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = b.dataset.m; renderTabs(); go(); });
@@ -96,7 +113,7 @@ function renderTabs() {
   const select = document.getElementById("lessonSelect");
   function openLesson(i, mobile) {
     if (!leaveOk()) { select.value = mode ? "" : secIdx; return; }
-    mode = ""; secIdx = i; act = firstAct(); cardIdx = startIdx = 0; renderTabs(); go();
+    mode = ""; secIdx = i; const first = bookSteps(DATA.sections[i])[0]; act = first ? first.a : firstAct(); cardIdx = startIdx = first ? first.i : 0; renderTabs(); go();
     (mobile ? document.getElementById("lessonSelect") : lessons.querySelector(".tab.on")).focus({ preventScroll: true });
   }
   select.onchange = () => openLesson(+select.value, true);
@@ -115,13 +132,13 @@ function renderTabs() {
 // The same two back buttons as every T. Roy site, at the top and the bottom of the page:
 // "Back to all units" (home page) always, "Back to unit" (first activity of the first lesson) when you are inside the unit.
 function renderBackBars() {
-  const inside = !!mode || secIdx !== 0 || act !== firstAct();
+  const inside = !!mode || secIdx !== 0 || act !== firstAct() || cardIdx !== 0;
   const bar = bottom => `<div class="backbar no-print${bottom ? " bottom" : ""}"><a class="backbtn" href="index.html#all-units" data-main>⬅ ${U("Back to all units", "กลับไปทุกหน่วย")}</a>${inside ? `<button class="backbtn unit" data-unit>⬅ ${U("Back to unit", "กลับหน้าบทเรียน")}</button>` : ""}</div>`;
   document.getElementById("backTop").innerHTML = bar(false);
   document.getElementById("backBottom").innerHTML = bar(true);
   const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
   document.querySelectorAll("[data-main]").forEach(a => a.onclick = e => { if (!leaveOk()) e.preventDefault(); });
-  document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; secIdx = 0; act = firstAct(); renderTabs(); go(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  document.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; secIdx = 0; act = firstAct(); cardIdx = startIdx = 0; renderTabs(); go(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 }
 function firstAct() { return ACTS.find(a => a.has(DATA.sections[secIdx])).id; }
 function actList() { return ACTS.filter(a => a.has(DATA.sections[secIdx])); }
@@ -174,16 +191,20 @@ function bookSteps(sec) {
   (sec.learn || []).forEach((c, i) => out.push({ a: "learn", i, p: pgText(c.page) }));
   (sec.book || []).forEach((q, i) => out.push({ a: "book", i, p: q.page ? "p." + q.page : "" }));
   (sec.wb || []).forEach((q, i) => out.push({ a: "wb", i, p: q.page ? "Workbook p." + q.page : "" }));
-  return out;
+  return out.sort((a, b) => {
+    const page = x => pgNums([x.p])[0] ?? Number.MAX_SAFE_INTEGER;
+    // Workbook is a different book, so it always follows Student Book.
+    return (a.a === "wb") - (b.a === "wb") || page(a) - page(b);
+  });
 }
 function bookPath(sec, list, seen) {
   const L = sec.learn || [];
   const on = (a, i) => !mode && act === a && cardIdx === i ? " on" : "";
-  const learn = L.map((c, i) => `<button class="bp-item${on("learn", i)}" data-bp="learn" data-c="${i}"><span class="bp-n">${i + 1}</span><span class="bp-t">${esc(short(c.title, 42))}</span>${c.page ? `<span class="bp-p">${esc(pgText(c.page))}</span>` : ""}</button>`).join("");
+  const learn = L.map((c, i) => ({c, i})).sort((a,b) => (pgNums([a.c.page])[0] ?? Infinity) - (pgNums([b.c.page])[0] ?? Infinity)).map(({c,i}) => `<button class="bp-item${on("learn", i)}" data-bp="learn" data-c="${i}"><span class="bp-n">${i + 1}</span><span class="bp-t">${esc(short(c.title, 42))}</span>${c.page ? `<span class="bp-p">${esc(pgText(c.page))}</span>` : ""}</button>`).join("");
   const exRows = which => {
     const Q = sec[which] || [], rows = [];
     Q.forEach((q, i) => { const key = q.page + "|" + exBase(q.ex); let r = rows.find(x => x.key === key); if (!r) { r = { key, page: q.page, name: exBase(q.ex) || "Activity", items: [] }; rows.push(r); } r.items.push(i); });
-    return rows.map(r => `<div class="bp-ex${r.items.some(i => on(which, i)) ? " on" : ""}"><button class="bp-item${r.items.length === 1 ? on(which, r.items[0]) : ""}" data-bp="${which}" data-c="${r.items[0]}"><span class="bp-t">${esc(short(r.name, 40))}</span>${r.page ? `<span class="bp-p">p.${r.page}</span>` : ""}</button>${r.items.length > 1 ? `<div class="bp-chips">${r.items.map((i, k) => `<button class="bp-chip${on(which, i)}" data-bp="${which}" data-c="${i}" aria-label="${esc(plain(Q[i].ex))}">${esc(exChip(Q[i].ex, k))}</button>`).join("")}</div>` : ""}</div>`).join("");
+    return rows.sort((a,b) => (+a.page || Infinity)-(+b.page || Infinity)).map(r => `<div class="bp-ex${r.items.some(i => on(which, i)) ? " on" : ""}"><button class="bp-item${r.items.length === 1 ? on(which, r.items[0]) : ""}" data-bp="${which}" data-c="${r.items[0]}"><span class="bp-t">${esc(short(r.name, 40))}</span>${r.page ? `<span class="bp-p">p.${r.page}</span>` : ""}</button>${r.items.length > 1 ? `<div class="bp-chips">${r.items.map((i, k) => `<button class="bp-chip${on(which, i)}" data-bp="${which}" data-c="${i}" aria-label="${esc(plain(Q[i].ex))}">${esc(exChip(Q[i].ex, k))}</button>`).join("")}</div>` : ""}</div>`).join("");
   };
   const games = list.filter(a => !BOOK_ACTS.includes(a.id)).map(a =>
     `<button class="act ${!mode && a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}"><span class="e" aria-hidden="true">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
@@ -200,6 +221,33 @@ function markBook() {
   document.querySelectorAll("#acts .bp-ex").forEach(r => r.classList.toggle("on", !!r.querySelector(".bp-chip.on, .bp-item.on")));
   renderBookBar();
 }
+function bookNeighbor(a, i, delta) {
+  const steps = bookSteps(DATA.sections[secIdx]);
+  const k = steps.findIndex(x => x.a === a && x.i === i);
+  if (k < 0) return null;
+  const local = steps[k + delta];
+  if (local) return { ...local, s: secIdx };
+  for (let s = secIdx + delta; s >= 0 && s < DATA.sections.length; s += delta) {
+    const list = bookSteps(DATA.sections[s]);
+    const hit = delta > 0 ? list[0] : list[list.length - 1];
+    if (hit) return { ...hit, s };
+  }
+  return null;
+}
+function bookJump(hit) {
+  if (!hit) return;
+  secIdx = hit.s; act = hit.a; cardIdx = startIdx = hit.i; mode = ""; renderTabs(); go();
+}
+function bookBottom(a, i, ids) {
+  const prev = bookNeighbor(a, i, -1), next = bookNeighbor(a, i, 1);
+  return `<div class="btnrow">
+    <button class="bigbtn grey" id="${ids[0]}" ${prev ? "" : "disabled"}>${U("⬅ Back", "ย้อนกลับ")}</button>
+    <button class="bigbtn" id="${ids[1]}">${next ? U("Next ➡", "ถัดไป") : U("✏️ Go to Practice ➡", "ไปฝึกทำ")}</button></div>`;
+}
+function wireBookBottom(a, i, ids) {
+  on(ids[0], () => bookJump(bookNeighbor(a, i, -1)));
+  on(ids[1], () => { const next = bookNeighbor(a, i, 1); if (next) bookJump(next); else { mode = "practice"; renderTabs(); go(); } });
+}
 function renderBookBar() {
   let bar = document.getElementById("bookBar");
   if (!bar) { bar = document.createElement("div"); bar.id = "bookBar"; bar.className = "no-print"; view().parentNode.insertBefore(bar, view()); }
@@ -207,15 +255,14 @@ function renderBookBar() {
   const steps = sec ? bookSteps(sec) : [];
   const k = steps.findIndex(x => x.a === act && x.i === cardIdx);
   if (mode || k < 0) { bar.innerHTML = ""; return; }
-  const st = steps[k], nextSec = DATA.sections[secIdx + 1], prevSec = DATA.sections[secIdx - 1];
-  const nextLbl = k < steps.length - 1 ? U("Next", "ถัดไป") + " ➡" : nextSec ? U("Next lesson", "บทถัดไป") + " ➡" : "";
-  const backLbl = k > 0 ? "⬅ " + U("Back", "ย้อนกลับ") : prevSec ? "⬅ " + U("Last lesson", "บทก่อน") : "";
+  const st = steps[k], next = bookNeighbor(act, cardIdx, 1), prev = bookNeighbor(act, cardIdx, -1);
+  const nextLbl = next ? U(next.s === secIdx ? "Next" : "Next lesson", next.s === secIdx ? "ถัดไป" : "บทถัดไป") + " ➡" : "";
+  const backLbl = prev ? "⬅ " + U(prev.s === secIdx ? "Back" : "Last lesson", prev.s === secIdx ? "ย้อนกลับ" : "บทก่อน") : "";
   bar.innerHTML = `<div class="bookbar"><button class="bb-btn" id="bbBack" ${backLbl ? "" : "disabled"}>${backLbl || "⬅"}</button>
     <div class="bb-mid"><b>📖 ${esc(st.p || pgText(sec.pages))}</b> · ${U(`Step ${k + 1} of ${steps.length}`, `ขั้นที่ ${k + 1} จาก ${steps.length}`)}<span class="bb-track"><i style="width:${Math.round((k + 1) / steps.length * 100)}%"></i></span></div>
     <button class="bb-btn next" id="bbNext" ${nextLbl ? "" : "disabled"}>${nextLbl || "➡"}</button></div>`;
-  const jump = (s2, a, i) => { secIdx = s2; act = a; cardIdx = startIdx = i; mode = ""; renderTabs(); go(); };
-  document.getElementById("bbNext").onclick = () => { if (k < steps.length - 1) jump(secIdx, steps[k + 1].a, steps[k + 1].i); else if (nextSec) { const ns = bookSteps(nextSec)[0]; jump(secIdx + 1, ns ? ns.a : ACTS.find(a => a.has(nextSec)).id, 0); } };
-  document.getElementById("bbBack").onclick = () => { if (k > 0) jump(secIdx, steps[k - 1].a, steps[k - 1].i); else if (prevSec) { const ps = bookSteps(prevSec); const l = ps[ps.length - 1]; if (l) jump(secIdx - 1, l.a, l.i); } };
+  document.getElementById("bbNext").onclick = () => bookJump(next);
+  document.getElementById("bbBack").onclick = () => bookJump(prev);
 }
 
 function header(sec, title, extra) {
@@ -262,18 +309,17 @@ function Learn(sec) {
         <span class="tag ${c.tag === "Example" ? "ex" : ""}">${esc(c.tag || "Learn")}</span>
         ${c.page ? `<span class="badge pg">${c.page}</span>` : ""}
         <h3>${tb(c.title)}</h3>
-        ${img(c.img, c.imageAlt || c.title, "limg")}
+        ${cardGallery(c, c.imageAlt || c.title, "limg")}
         ${c.imageCaption ? `<p class="small">${tb(c.imageCaption)}</p>` : ""}
         ${(c.lines || []).map(l => `<p>${tb(l)}</p>`).join("")}
         ${c.table ? `<div class="tscroll"><table class="t">${c.table.map((r, k) => `<tr>${r.map(x => k === 0 ? `<th>${x}</th>` : `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
         ${c.examples ? `<div class="exlist">${c.examples.map(x => `<div class="exline">${sayBtns(x)}<span>${tb(x)}</span></div>`).join("")}</div>` : ""}
         ${c.note ? `<div class="hint-box">💡 ${tb(c.note)}</div>` : ""}
       </div>
-      ${backNext(i, cards.length, ["lp", "ln"])}
+      ${bookBottom("learn", i, ["lp", "ln"])}
       <div class="dots">Card ${i + 1} of ${cards.length}</div>`, sideList(U("📘 All cards", "ทุกบัตร"), cards.map(c => plain(c.title)), i))}</div>`;
     onJump(k => { i = k; draw(); });
-    on("lp", () => { i--; draw(); });
-    on("ln", () => { i++; draw(); });
+    wireBookBottom("learn", i, ["lp", "ln"]);
     noteCard(i);
     wireNextAct();
   }
@@ -288,7 +334,7 @@ function Words(sec) {
     const w = ws[i];
     view().innerHTML = `<div class="panel">${header(sec, U("🖼️ Word Cards", "บัตรคำศัพท์"))}${withSide(`
       <div class="word-card">
-        <div class="wpic">${w.img ? img(w.img, w.w) : `<div class="wemoji">${w.emoji || "📝"}</div>`}</div>
+        <div class="wpic">${w.img ? cardGallery(w, w.w) : `<div class="wemoji">${w.emoji || "📝"}</div>`}</div>
         <div class="wtext">
           <div class="wword">${esc(w.w)} ${sayBtns(w.w)}</div>
           <div class="wpos">${esc(w.pos)}</div>
@@ -342,14 +388,13 @@ function Exercises(sec, which) {
           <div class="btnrow">${btns}</div>
         </div>
       </div>
-      ${backNext(i, qs.length, ["gp", "gn"])}
+      ${bookBottom(which, i, ["gp", "gn"])}
       <div class="dots">Question ${i + 1} of ${qs.length}</div>`,
       sideList(isWB ? U("📒 All questions", "ทุกข้อ") : U("📖 All questions", "ทุกข้อ"), qs.map(x => `${plain(x.ex).replace(/:.*/, "")} · ${short(x.q, 30)}`), i))}</div>`;
     on("gh", () => { hint = true; draw(); });
     on("gs", () => { shown++; draw(); });
     on("ga", () => { ans = !ans; draw(); });
-    on("gp", () => { i--; reset(); });
-    on("gn", () => { i++; reset(); });
+    wireBookBottom(which, i, ["gp", "gn"]);
     view().querySelectorAll(".chbtn").forEach(b => b.onclick = () => { picked = +b.dataset.k; draw(); });
     onJump(k => { i = k; reset(); });
     wireNextAct();
@@ -359,28 +404,7 @@ function Exercises(sec, which) {
   draw();
 }
 
-// =============== SPEAK (model sentences, your turn, optional microphone check) ===============
-const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const words = s => plain(s).toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter(Boolean);
-function listen(target, box) {
-  if (!Rec) { box.innerHTML = `<div class="pill">${U("This browser cannot listen. Try Chrome or Safari, or practise with a partner.", "เบราว์เซอร์นี้ฟังเสียงไม่ได้ ลองใช้ Chrome หรือ Safari หรือฝึกกับเพื่อน")}</div>`; return; }
-  const r = new Rec();
-  r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3;
-  box.innerHTML = `<div class="pill mic-on">🎤 ${U("Listening… speak now!", "กำลังฟัง… พูดได้เลย")}</div>`;
-  r.onresult = e => {
-    const alts = [...e.results[0]].map(a => a.transcript);
-    if (!target) { box.innerHTML = `<div class="fb-box good">👂 ${U("I heard:", "ได้ยินว่า")} <b>${esc(alts[0])}</b></div>`; return; }
-    const want = words(target);
-    const best = alts.map(a => { const got = new Set(words(a)); return { a, hit: want.filter(w => got.has(w)).length }; }).sort((x, y) => y.hit - x.hit)[0];
-    const pct = Math.round(best.hit / want.length * 100);
-    const got = new Set(words(best.a));
-    box.innerHTML = `<div class="fb-box ${pct >= 80 ? "good" : "bad"}">${pct >= 80 ? "🌟" : "💪"} <b>${pct}%</b> · ${U("I heard:", "ได้ยินว่า")} “${esc(best.a)}”
-      <div class="heard">${want.map(w => `<span class="${got.has(w) ? "ok" : "miss"}">${esc(w)}</span>`).join(" ")}</div>
-      <div class="small">${pct >= 80 ? U("Great speaking!", "พูดได้ดีมาก") : U("Listen again 🔊 and try once more.", "ฟังอีกครั้งแล้วลองใหม่")}</div></div>`;
-  };
-  r.onerror = () => { box.innerHTML = `<div class="pill">${U("I couldn't hear you. Allow the microphone and try again.", "ไม่ได้ยินเสียง กรุณาอนุญาตไมโครโฟนแล้วลองใหม่")}</div>`; };
-  r.start();
-}
+// =============== SPEAK (listen, repeat and practice with a partner) ===============
 function Speak(sec) {
   const sp = sec.speak;
   const items = sp.models.map(m => ({ t: "model", s: m })).concat(sp.turns.map(t => ({ t: "turn", ...t })));
@@ -399,7 +423,7 @@ function Speak(sec) {
     view().innerHTML = `<div class="panel">${header(sec, U("🗣️ Speak", "ฝึกพูด"))}${withSide(`
       ${sp.tip && i === 0 ? `<div class="hint-box">💡 ${tb(sp.tip)}</div>` : ""}
       ${body}
-      <p class="small">🎤 ${U("The microphone check only works in some browsers. Nothing is recorded or saved.", "การตรวจด้วยไมโครโฟนใช้ได้ในบางเบราว์เซอร์ ไม่มีการบันทึกเสียง")}</p>
+      <p class="small">💬 ${U("Say the sentence aloud, then practise with a partner.", "พูดประโยคออกเสียง แล้วฝึกกับเพื่อน")}</p>
       ${backNext(i, items.length, ["sp", "sn"])}`,
       sideList(U("🗣️ All sentences", "ทุกประโยค"), items.map(x => (x.t === "model" ? "🔊 " : "🙋 ") + short(x.t === "model" ? x.s : x.q, 36)), i))}</div>`;
     on("exb", () => { ex = !ex; draw(); });

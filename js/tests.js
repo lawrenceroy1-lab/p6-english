@@ -176,9 +176,9 @@ async function UnitTest() {
         <li><b>${n} questions</b> from the whole unit</li>
         <li><b>${TEST_MIN} minutes</b> ⏱️ (the test ends by itself when time is up)</li>
         <li>✍️ Most questions: <b>type the answer</b>. Capitals don't matter, small spelling slips are OK and units are optional</li>
-        <li>🔀 Every test is different: the questions are picked from a bank of ${pool.length} and mixed up, and so are the choices</li>
-        <li>🔢 Use the numbers on the right to go back and change any answer. 🚩 Flag a question to check it later. Only <b>Submit</b> sends your score</li>
-        <li>Each right answer = <b>10 points</b>. Your score goes on the 🏅 Leaderboard</li>
+        <li>🔀 Every test is different: the questions are picked from a bank of ${bank.length} and mixed up, and so are the choices</li>
+        <li>🔢 Use the numbers on the right to go back and change any answer. 🚩 Flag a question to check it later. <b>Submit</b> or time running out sends your score</li>
+        <li>Scores are converted to <b>200 learning points</b> for a full score, so all units have the same maximum. Your score goes on the 🏅 Leaderboard</li>
       </ul>
       ${s ? `<p>Taking the test as <b>${esc(s.name)}</b> (${esc(s.cls)})</p>` : ""}
       ${best ? `<p class="pill">🏅 Your best: <b>${best.score} / ${best.total}</b> in ${fmtTime(best.time)}</p>` : ""}
@@ -208,7 +208,7 @@ async function UnitTest() {
     const q = qs[i];
     const done = answers.filter(given).length;
     view().innerHTML = `<div class="panel">
-      <div class="testbar"><span>📝 Question ${i + 1} / ${n}</span><span id="tClock" class="clock">⏱️ ${fmtTime(left())}</span><span>✔ ${done} answered</span></div>
+      <div class="testbar"><span>📝 Question ${i + 1} / ${n}</span><span id="tClock" class="clock">⏱️ ${fmtTime(left())}</span><span id="tAnswered">✔ ${done} answered</span></div>
       <div class="tlayout"><aside class="tside"><div class="tside-t">🔢 Questions</div>
       <div class="navgrid" role="navigation" aria-label="Jump to a question">${qs.map((_, k) => `<button class="${k === i ? "cur" : ""} ${given(answers[k]) ? "done" : ""} ${flags[k] ? "flag" : ""}" data-k="${k}" aria-label="Question ${k + 1}${given(answers[k]) ? ", answered" : ""}${flags[k] ? ", flagged" : ""}">${k + 1}</button>`).join("")}</div>
       <p class="small tside-key">Blue = answered · 🚩 = check later. Tap a number to go back.</p></aside><div class="tmain">
@@ -227,7 +227,7 @@ async function UnitTest() {
     const tin = document.getElementById("tqIn");
     if (tin) {
       try { tin.focus({ preventScroll: true }); } catch (e) { }
-      tin.oninput = () => { answers[i] = tin.value; const nb = view().querySelector(`.navgrid button[data-k="${i}"]`); if (nb) nb.classList.toggle("done", given(tin.value)); };
+      tin.oninput = () => { answers[i] = tin.value; const nb = view().querySelector(`.navgrid button[data-k="${i}"]`); if (nb) nb.classList.toggle("done", given(tin.value)); const count = document.getElementById("tAnswered"); if (count) count.textContent = "✔ " + answers.filter(given).length + " answered"; };
       tin.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); if (i < n - 1) { i++; draw(); } } };
     }
     view().querySelectorAll(".navgrid button").forEach(b => b.onclick = () => { i = +b.dataset.k; draw(); });

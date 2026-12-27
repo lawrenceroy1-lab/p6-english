@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/roy.css?v=20261216a11y">
 <link rel="stylesheet" href="css/typed.css?v=20261217a">
 <link rel="stylesheet" href="css/unit-menu.css?v=20261227menu">
+<link rel="stylesheet" href="css/unit-shell.css?v=20261227qa1">
 <link rel="stylesheet" href="css/winter.css?v=20261225w10">
 </head>
 <body>
@@ -29,9 +30,12 @@
   <aside class="unit-side">
   <div id="backTop"></div>
   <div class="unit-head"><h1 id="unitTitle">Loading…</h1></div>
+  <button id="unitContentsToggle" type="button" class="unit-contents-toggle no-print" aria-controls="unitContents" aria-expanded="true">☰ Unit contents <span class="th" lang="th">สารบัญบทเรียน</span><span class="shell-chevron" aria-hidden="true"></span></button>
+  <div id="unitContents">
   <nav class="tabs" id="tabs" aria-label="Lessons"></nav>
   <nav class="acts" id="acts" aria-label="Activities"></nav>
   <nav class="unitbar" id="unitBar" aria-label="Unit tools"></nav>
+  </div>
   </aside>
   <div class="unit-main">
     <section id="view"></section>
@@ -43,12 +47,13 @@
 <script src="js/common.js?v=20261225fix"></script>
 <script src="js/thai.js?v=2026121301"></script>
 <script src="js/lesson-safety.js?v=20261217qa"></script>
-<script src="js/drawit.js?v=20261214c"></script>
-<script src="js/unit.js?v=20261227menu"></script>
-<script src="js/answer-check.js?v=20261217qh"></script>
+<script src="js/drawit.js?v=20261227check"></script>
+<script src="js/unit.js?v=20261227check"></script>
+<script src="js/answer-check.js?v=20261227check"></script>
 <script src="/p6-maths/games/fair.js?v=20261225fix"></script>
 <script src="js/typed.js?v=20261222fp4"></script>
-<script src="js/tests.js?v=20261225lg"></script>
+<script src="js/tests.js?v=20261227check"></script>
 <script src="js/draw.js?v=2026121302"></script>
+<script src="js/unit-shell.js?v=20261227qa1"></script>
 </body>
 </html>
