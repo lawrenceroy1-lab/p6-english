@@ -46,6 +46,25 @@ function cardGallery(item, alt, cls) {
   return `<figure class="picture-gallery"><a class="picture-hero" href="${esc(hero.src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${img(hero.src, hero.alt, cls)}</a>${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
 }
 
+// Keep thumbnails in the lesson: normal tap swaps the hero, while Ctrl/Command
+// click still opens the original full-size file in a new tab.
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  const tile = event.target.closest && event.target.closest(".picture-tiles a");
+  if (!tile) return;
+  const gallery = tile.closest(".picture-gallery");
+  const hero = gallery && gallery.querySelector(".picture-hero");
+  const a = hero && hero.querySelector("img"), b = tile.querySelector("img");
+  if (!a || !b || !b.getAttribute("src")) return;
+  event.preventDefault();
+  const before = {src:a.getAttribute("src"), alt:a.alt, href:hero.getAttribute("href")};
+  const next = {src:b.getAttribute("src"), alt:b.alt, href:tile.getAttribute("href")};
+  a.src = next.src; a.alt = next.alt; a.style.display = "";
+  hero.href = next.href;
+  b.src = before.src; b.alt = before.alt; b.style.display = "";
+  tile.href = before.href;
+});
+
 // ---------- Load ----------
 fetch(`content/unit${UNIT_ID}.json`, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(); return r.json(); })
