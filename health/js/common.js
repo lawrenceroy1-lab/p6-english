@@ -63,7 +63,7 @@ function renderStudentBar() {
   if (!bar) return;
   const s = getStudent();
   if (s && s.teacher) {
-    bar.innerHTML = `👩‍🏫 <b>${esc(s.name || "T. Roy")}</b> (Teacher) <a class="linkbtn" href="teacher.html">Teacher page</a> <button class="linkbtn" id="changeName">Log out</button>`;
+    bar.innerHTML = `👩‍🏫 <b>${esc(s.name || "T. Roy")}</b> (Teacher${teacherPin() ? "" : " · sign-in needed"}) <a class="linkbtn" href="teacher.html">Teacher page</a> <button class="linkbtn" id="changeName">Log out</button>`;
   } else {
     bar.innerHTML = s ? `👋 Hi <b>${esc(s.name)}</b> (${esc(s.cls)}) <button class="linkbtn" id="changeName">Not you? Change name</button>` : "";
   }
@@ -128,7 +128,7 @@ function exactNames(typed, list) {
   return list.filter(it => itemSpellings(it).some(sp => collName(sp) === t)).map(itemName);
 }
 
-function askName(force) {
+function askName(force, teacherOnly = false) {
   if (!force && getStudent()) { renderStudentBar(); return; }
   if (document.getElementById("nameModal")) return;
   const wrap = document.createElement("div");
@@ -193,7 +193,7 @@ function askName(force) {
       <h2>Is this you? 🤔</h2>
       <p style="font-size:1.4em;font-weight:900;color:var(--title)">${esc(name)}<br><span class="small">Class ${esc(cls)}</span></p>
       <div class="btnrow"><button class="bigbtn green" id="cYes">✅ Yes, that's me</button><button class="bigbtn grey" id="cNo">❌ No</button></div></div>`;
-    wrap.querySelector("#cYes").onclick = () => { store.set("student", { name, cls, v: 2 }); wrap.remove(); renderStudentBar(); logStudentLogin(); };
+    wrap.querySelector("#cYes").onclick = () => { store.set("student", { name, cls, v: 2 }); wrap.remove(); renderStudentBar(); logStudentLogin(); if (typeof onStudentLogin === "function") onStudentLogin(); };
     wrap.querySelector("#cNo").onclick = drawPick;
   }
 
@@ -208,7 +208,9 @@ function askName(force) {
       <button class="linkbtn" id="tBack">⬅ I'm a student</button></div>`;
     const pin = wrap.querySelector("#tPin");
     const who = wrap.querySelector("#tWho");
-    who.focus();
+    const prior = getStudent();
+    if (teacherOnly && prior && prior.teacher) who.value = teacherWho() || prior.name || "";
+    if (who.value) pin.focus(); else who.focus();
     who.onkeydown = e => { if (e.key === "Enter") pin.focus(); };
     const go = async () => {
       const err = wrap.querySelector("#tErr");
@@ -227,7 +229,7 @@ function askName(force) {
     wrap.querySelector("#tBack").onclick = drawPick;
   }
 
-  CLASSES.length > 1 ? drawClass() : drawPick();
+  if (teacherOnly) drawTeacher(); else CLASSES.length > 1 ? drawClass() : drawPick();
 }
 
 // Health rows share the "Scores" tab with Maths and Arts, so each Section starts with "Health".
@@ -241,15 +243,53 @@ const isHealthRow = r => String(r.section || "").toLowerCase().startsWith(SECTIO
 // Test names (starting with TEST) are never sent to the sheet, so checks of the live site leave no rows.
 const isTestName = n => /^test/i.test(String(n || "").trim());
 
-function logStudentLogin() {
-  const s = getStudent();
-  if (!s || s.teacher || !SHEET_URL || isTestName(s.name)) return;
-  try { if (sessionStorage.getItem("he_loggedIn") === "1") return; sessionStorage.setItem("he_loggedIn", "1"); } catch (e) { }
-  const body = JSON.stringify({ subject: SUBJECT, datetime: new Date().toLocaleString("en-GB"), name: s.name, cls: s.cls,
-    unit: "", section: SECTION_TAG, activity: "Login", score: 0, total: 0, time: 0 });
-  try { if (navigator.sendBeacon && navigator.sendBeacon(SHEET_URL, new Blob([body], { type: "text/plain;charset=utf-8" }))) return; } catch (e) { }
-  try { fetch(SHEET_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); } catch (e) { }
+// Separate subject, pupil and visit; navigation within 30 minutes does not create a duplicate.
+const visitQueueKey = "visitQueue_health_v2";
+let visitFlushing = false;
+function thaiVisitStamp(n) {
+  return new Date(n).toLocaleString("en-GB", { timeZone: "Asia/Bangkok", hour12: false });
 }
+async function flushVisitQueue() {
+  if (!SHEET_URL || visitFlushing) return;
+  visitFlushing = true;
+  try {
+    for (let i = 0; i < 100; i++) {
+      const queue = store.get(visitQueueKey, []); if (!queue.length) break;
+      const row = queue[0];
+      try {
+        // The receiver acknowledges successful writes with "ok". Failed visits stay queued.
+        const r = await fetch(SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(row), keepalive: true });
+        if (!r.ok || (await r.text()).trim().toLowerCase() !== "ok") break;
+      } catch (e) { break; }
+      const latest = store.get(visitQueueKey, []);
+      const at = latest.findIndex(x => JSON.stringify(x) === JSON.stringify(row));
+      if (at < 0) break;
+      latest.splice(at, 1); store.set(visitQueueKey, latest);
+      if (JSON.stringify(store.get(visitQueueKey, [])[0]) === JSON.stringify(row)) break;
+    }
+  } finally { visitFlushing = false; }
+}
+function logStudentLogin() {
+  const s = getStudent(); if (!s || s.teacher || !SHEET_URL || /^test/i.test(String(s.name || ""))) return;
+  const now = Date.now(), day = thaiVisitStamp(now).split(",")[0];
+  const marker = "visit_health_v2:" + String(s.cls) + "|" + String(s.name).trim().toLowerCase();
+  let prior = null;
+  try { prior = JSON.parse(sessionStorage.getItem(marker) || "null"); } catch(e) {}
+  if (!prior || prior.day !== day || now - prior.at >= 30 * 60 * 1000) {
+    const queue = store.get(visitQueueKey, []);
+    queue.push({ subject: SUBJECT, datetime: thaiVisitStamp(now), name: s.name, cls: s.cls, activity: "Login", section: SECTION_TAG, unit: "", score: 0, total: 0, time: 0 });
+    store.set(visitQueueKey, queue);
+    // Storage can be blocked. In that situation try the request without pretending it was queued.
+    if (!store.get(visitQueueKey, []).some(r => JSON.stringify(r) === JSON.stringify(queue[queue.length - 1]))) {
+      try { fetch(SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(queue[queue.length - 1]), keepalive: true }).catch(() => {}); } catch(e) {}
+    }
+  }
+  try { sessionStorage.setItem(marker, JSON.stringify({ day, at: now })); } catch(e) {}
+  flushVisitQueue();
+}
+window.addEventListener("online", flushVisitQueue);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") logStudentLogin(); });
+setInterval(flushVisitQueue, 60000);
 
 // ---------- Scores ----------
 // Every result is saved in the browser first, then sent to the Google Sheet.

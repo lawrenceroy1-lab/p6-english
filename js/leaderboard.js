@@ -2,17 +2,10 @@
 // All the rules live once in /p6-maths/games/fair.js, the same for all 7 sites:
 //   📚 Academic: 10 points the first time each question is right, best try only for quizzes and Unit Tests.
 //   🎮 Games: about 100 a new right answer, about 10 a repeat, 1,000 a day in full, then 1 a right answer.
-//   Both boards start again at 0 every Monday (This week), with Last week and All time for the teacher.
-// Teacher login: both boards, every subject and class. Pupils: their own points, the rules, and the
-// Unit Test board (best try each, as before), which every pupil can open.
+//   All three boards start again at 0 on the 1st of each month (This month), with Last month and All time for the teacher.
+// Teachers see named rankings; pupils see anonymous monthly school top scores and their own points.
+const boardOptions = { subject: "English" };
+function onTeacherLogin(r) { FairPoints.page(boardOptions, r); }
+function onStudentLogin() { FairPoints.page(boardOptions); }
 askName(false);
-FairPoints.page({
-  subject: "English",
-  pupilRows: async () => {
-    if (!SHEET_URL) return [];
-    const r = await fetch(`${SHEET_URL}?action=leaderboard&subject=${SUBJECT}`, { cache: "no-cache" });
-    const rows = ((await r.json()).rows || []).map(x => Object.assign({ activity: "Unit Test", section: "Whole unit" }, x));
-    return rows.filter(x => String(x.unit).startsWith(UNIT_TAG));
-  }
-});
-function onTeacherLogin() { location.reload(); }
+FairPoints.page(boardOptions);
