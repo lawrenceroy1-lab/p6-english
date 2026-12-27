@@ -379,6 +379,7 @@ function Exercises(sec, which) {
         <div class="q-body">
           ${q.inst ? `<div class="q-inst">${tb(q.inst)}</div>` : ""}
           ${q.box ? `<div class="wordbox">${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
+          ${q.safetyReference ? `<div class="hint-box"><strong>${U("Safety first", "ความปลอดภัยมาก่อน")}</strong><br>${tb(q.safetyReference)}</div><div class="small">${U("Reference wording", "ข้อความอ้างอิง")}</div>` : ""}
           <div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div>
           ${choices}
           ${cls ? `<div class="class-box">👥 ${tb(q.classNote || "Do this in class with the audio and T. Roy.")}</div>` : ""}
@@ -392,7 +393,7 @@ function Exercises(sec, which) {
       </div>
       ${bookBottom(which, i, ["gp", "gn"])}
       <div class="dots">Question ${i + 1} of ${qs.length}</div>`,
-      sideList(isWB ? U("📒 All questions", "ทุกข้อ") : U("📖 All questions", "ทุกข้อ"), qs.map(x => `${plain(x.ex).replace(/:.*/, "")} · ${short(x.q, 30)}`), i))}</div>`;
+      sideList(isWB ? U("📒 All questions", "ทุกข้อ") : U("📖 All questions", "ทุกข้อ"), qs.map(x => `${plain(x.ex).replace(/:.*/, "")} · ${short(x.safetyReference ? U("Reference only", "อ้างอิงเท่านั้น") : x.q, 30)}`), i))}</div>`;
     on("gh", () => { hint = true; draw(); });
     on("gs", () => { shown++; draw(); });
     on("ga", () => { ans = !ans; draw(); });
