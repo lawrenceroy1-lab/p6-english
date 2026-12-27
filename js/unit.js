@@ -148,6 +148,9 @@ function printedLink(book, page) {
   return "#b=" + book + "&p=" + page + (teach ? "&a=learn&c=0" : "&k=0");
 }
 function printedControls(book, page) {
+  document.querySelectorAll("#tabs .menu-page").forEach(row => {
+    row.setAttribute("aria-current", row.dataset.book === book && +row.dataset.page === page ? "page" : "false");
+  });
   const pages = [...PRINTED[book].keys()].sort((a, b) => a - b);
   const i = pages.indexOf(page);
   if (i < 0) return "";
@@ -174,6 +177,20 @@ function goStep(k) {
   mode = ""; secIdx = p.s; act = p.a; renderTabs(); go();
 }
 
+// Small, theme-neutral sidebar icons; decorative only (text carries the accessible name).
+function menuIcon(name) {
+  const paths = {
+    start: '<path d="m4 11 6 6 10-10"/><path d="M4 4h16v16H4z"/>',
+    words: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m4 16 5-5 4 4 3-3 4 4"/><circle cx="15" cy="8" r="1.5"/>',
+    book: '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1v15"/>',
+    wb: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h7M10 12h7M10 16h4"/>',
+    games: '<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M7 12h4M9 10v4M16 11h.01M18 13h.01"/>',
+    learn: '<path d="M3 5h8a3 3 0 0 1 3 3v12H6a3 3 0 0 1-3-3zM14 8h7v12h-7M7 9h3M7 13h3"/>',
+    lesson: '<path d="M5 5h14v14H5zM9 9h6M9 13h6"/>'
+  };
+  return `<svg class="menu-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.lesson}</svg>`;
+}
+
 function renderTabs() {
   const leaveOk = () => !window.TEST_RUNNING || confirm("Leave the Unit Test? Your answers will be lost.");
   document.getElementById("unitBar").innerHTML = (window.drawitLink ? drawitLink(UNIT_ID) : "") + `<a class="ubtn arcade" href="arcade.html?u=${UNIT_ID}">🎮 ${U("Games", "เกม")}</a>` + thaiSwitch();
@@ -181,8 +198,9 @@ function renderTabs() {
     if (window.TEST_RUNNING) return alert("Please finish the Unit Test first.");
     store.set("thai", !thaiOn()); BANK = null; readHash(); renderTabs(); go();
   };
-  const cur = stepNow(), curG = cur >= 0 ? PATH[cur].g : "";
-  const wide = matchMedia("(min-width: 1100px)").matches;
+  const cur = stepNow();
+  const printedBook = PRINTED_PAGE !== null ? new URLSearchParams(location.hash.slice(1)).get("b") : null;
+  const curG = cur >= 0 && printedBook === "wb" && PATH.some(p => p.g === "wb" && p.s === secIdx) ? "wb" : cur >= 0 ? PATH[cur].g : "";
   const groups = ["start", "words", "book", "wb"].filter(g => PATH.some(p => p.g === g));
   const sec = DATA.sections[secIdx];
   const games = ACTS.filter(a => GAME_ACTS.includes(a.id) && a.has(sec));
@@ -198,12 +216,24 @@ function renderTabs() {
       const name = g === "start" ? (x.title.replace(/^Unit Opener:\s*/i, "") || x.short) : g === "words" ? `${x.short || x.title}` : (x.short || x.title);
       const extra = g === "words" ? `${x.words.length} ${thaiOn() ? "คำ" : "words"}` : pg;
       const on = curG === g && secIdx === si;
-      return `<button class="pstep ${on ? "on" : ""}" data-k="${k}" aria-current="${on ? "step" : "false"}"><span class="pname">${esc(name)}</span>${extra ? `<span class="ppg">${esc(extra)}</span>` : ""}</button>`;
+      const book = g === "book" || g === "start" ? "sb" : g === "wb" ? "wb" : "";
+      const pageRows = on && book ? [...PRINTED[book].entries()]
+        .filter(([, slots]) => slots.some(slot => slot.section === si))
+        .sort(([a], [b]) => a - b)
+        .map(([p, slots]) => {
+          // Use the actual slot in this topic, including pages shared with other topics.
+          const target = slots.find(slot => slot.section === si && slot.activity === "learn") || slots.find(slot => slot.section === si);
+          const peers = slots.filter(slot => slot.activity === target.activity);
+          const index = peers.findIndex(slot => slot.section === si && slot.card === target.card);
+          const link = `#b=${book}&p=${p}` + (target.activity === "learn" ? `&a=learn&c=${Math.max(index, 0)}` : `&k=${Math.max(index, 0)}`);
+          return `<a class="menu-page" href="${link}" data-page="${p}" data-book="${book}" aria-current="false">${U("Page " + p, "หน้า " + p)}</a>`;
+        }).join("") : "";
+      return `<div class="menu-topic"><button class="pstep ${on ? "on" : ""}" data-k="${k}" aria-current="${on ? "step" : "false"}"><span class="pname">${esc(name)}</span>${extra ? `<span class="ppg">${esc(extra)}</span>` : ""}</button>${pageRows ? `<div class="menu-pages">${pageRows}</div>` : ""}</div>`;
     }).join("");
-    const open = wide || curG === g || (!curG && n === 0);
-    return `<details class="pgroup g-${g}" ${open ? "open" : ""}><summary><span class="pnum">${n + 1}</span><span class="pgname">${L.e} ${U(L.en, L.th)}</span></summary><div class="pitems">${rows}</div></details>`;
+    const open = curG === g || (!curG && n === 0);
+    return `<details class="pgroup g-${g}" ${open ? "open" : ""}><summary>${menuIcon(g)}<span class="pgname">${U(L.en, L.th)}</span></summary><div class="pitems">${rows}</div></details>`;
   }).join("");
-  html += `<details class="pgroup g-games" ${inGames ? "open" : ""}><summary><span class="pnum">🎮</span><span class="pgname">${U("Games and tests", "เกมและแบบทดสอบ")}</span></summary><div class="pitems">
+  html += `<details class="pgroup g-games" ${inGames ? "open" : ""}><summary>${menuIcon("games")}<span class="pgname">${U("Games and tests", "เกมและแบบทดสอบ")}</span></summary><div class="pitems">
     <div class="pgrid">
       <button class="pgame ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
       <button class="pgame ${mode === "test" ? "on" : ""}" data-m="test">${U("📝 Unit Test", "แบบทดสอบ")}</button>
@@ -215,6 +245,7 @@ function renderTabs() {
   </div></details>`;
   const nav = document.getElementById("tabs");
   nav.innerHTML = html;
+  nav.querySelectorAll(".menu-page").forEach(a => a.onclick = e => { if (!leaveOk()) e.preventDefault(); });
   nav.querySelectorAll(".pstep").forEach(b => b.onclick = () => { if (!leaveOk()) return; goStep(+b.dataset.k); });
   nav.querySelectorAll(".pgame[data-m]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = b.dataset.m; renderTabs(); go(); });
   nav.querySelectorAll(".pgame[data-a]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; act = b.dataset.a; renderTabs(); go(); });

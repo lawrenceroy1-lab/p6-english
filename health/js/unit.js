@@ -59,6 +59,20 @@ function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=
 function takeStart(n) { const v = Math.max(0, Math.min(startIdx, n - 1)); startIdx = 0; return v; }
 function noteCard(i) { cardIdx = i; writeHash(); markBook(); }
 
+// Small, theme-neutral sidebar icons; decorative only (text carries the accessible name).
+function menuIcon(name) {
+  const paths = {
+    start: '<path d="m4 11 6 6 10-10"/><path d="M4 4h16v16H4z"/>',
+    words: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m4 16 5-5 4 4 3-3 4 4"/><circle cx="15" cy="8" r="1.5"/>',
+    book: '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1v15"/>',
+    wb: '<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h7M10 12h7M10 16h4"/>',
+    games: '<rect x="3" y="7" width="18" height="10" rx="4"/><path d="M7 12h4M9 10v4M16 11h.01M18 13h.01"/>',
+    learn: '<path d="M3 5h8a3 3 0 0 1 3 3v12H6a3 3 0 0 1-3-3zM14 8h7v12h-7M7 9h3M7 13h3"/>',
+    lesson: '<path d="M5 5h14v14H5zM9 9h6M9 13h6"/>'
+  };
+  return `<svg class="menu-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.lesson}</svg>`;
+}
+
 function renderTabs() {
   document.getElementById("unitBar").innerHTML = `
     <button class="ubtn practice ${mode === "practice" ? "on" : ""}" data-m="practice">${U("✏️ Practice", "ฝึกทำ")}</button>
@@ -78,7 +92,7 @@ function renderTabs() {
       return `<option value="${i}"${!mode && i === secIdx ? " selected" : ""}>${i + 1}. ${esc(title)}${thai ? " · " + esc(thai) : ""}</option>`;
     }).join("")}${mode ? `<option value="" selected disabled>${thaiOn() ? "เลือกบทเรียน" : "Choose a lesson"}</option>` : ""}</select></label>
     <div class="lesson-buttons">${DATA.sections.map((s, i) =>
-      `<button class="tab ${!mode && i === secIdx ? "on" : ""}" aria-pressed="${!mode && i === secIdx}" data-i="${i}">${esc(s.short || s.title)}${thOf(s.short || s.title) ? `<span class="th" lang="th">${thOf(s.short || s.title)}</span>` : ""}</button>`).join("")}</div>`;
+      `<button class="tab ${!mode && i === secIdx ? "on" : ""}" aria-pressed="${!mode && i === secIdx}" data-i="${i}">${menuIcon("lesson")}<span class="menu-label">${esc(s.short || s.title)}${thOf(s.short || s.title) ? `<span class="th" lang="th">${thOf(s.short || s.title)}</span>` : ""}</span></button>`).join("")}</div>`;
   const select = document.getElementById("lessonSelect");
   function openLesson(i, mobile) {
     if (!leaveOk()) { select.value = mode ? "" : secIdx; return; }
@@ -173,15 +187,16 @@ function bookPath(sec, list, seen) {
   };
   const games = list.filter(a => !BOOK_ACTS.includes(a.id)).map(a =>
     `<button class="act ${!mode && a.id === act ? "on" : ""} ${seen.has(sec.id + ":" + a.id) ? "seen" : ""}" data-a="${a.id}"><span class="e" aria-hidden="true">${a.e}</span>${U(a.name, a.th)}</button>`).join("");
-  const grp = (key, title, sub, body) => `<details class="bp-group" data-g="${key}"${(key === "play" ? !BOOK_ACTS.includes(act) : act === key) ? " open" : ""}><summary class="bp-h">${title}${sub ? ` <small>${sub}</small>` : ""}</summary><div class="bp-body">${body}</div></details>`;
+  const grp = (key, title, sub, body) => `<details class="bp-group" data-g="${key}"${(key === "play" ? !BOOK_ACTS.includes(act) : act === key) ? " open" : ""}><summary class="bp-h">${menuIcon(key === "play" ? "games" : key)}<span class="menu-label">${title}</span>${sub ? ` <small>${sub}</small>` : ""}</summary><div class="bp-body">${body}</div></details>`;
   return `<div class="bpath">
-    ${L.length ? grp("learn", "📘 " + U("Learn", "เรียนรู้"), pgRange(L.map(c => c.page)), learn) : ""}
-    ${(sec.book || []).length ? grp("book", "📖 " + U("Book activities", "กิจกรรมในหนังสือ"), pgRange(sec.book.map(q => q.page)), exRows("book")) : ""}
-    ${(sec.wb || []).length ? grp("wb", "📒 " + U("Workbook", "แบบฝึกหัด"), pgRange(sec.wb.map(q => q.page)), exRows("wb")) : ""}
-    ${games ? grp("play", "🎮 " + U("Practise and play", "ฝึกและเล่น"), "", `<div class="bp-games">${games}</div>`) : ""}</div>`;
+    ${L.length ? grp("learn", U("Learn", "เรียนรู้"), pgRange(L.map(c => c.page)), learn) : ""}
+    ${(sec.book || []).length ? grp("book", U("Book activities", "กิจกรรมในหนังสือ"), pgRange(sec.book.map(q => q.page)), exRows("book")) : ""}
+    ${(sec.wb || []).length ? grp("wb", U("Workbook", "แบบฝึกหัด"), pgRange(sec.wb.map(q => q.page)), exRows("wb")) : ""}
+    ${games ? grp("play", U("Practise and play", "ฝึกและเล่น"), "", `<div class="bp-games">${games}</div>`) : ""}</div>`;
 }
 function markBook() {
-  document.querySelectorAll("#acts [data-bp]").forEach(b => b.classList.toggle("on", !mode && b.dataset.bp === act && +b.dataset.c === cardIdx && !(b.classList.contains("bp-item") && b.nextElementSibling)));
+  document.querySelectorAll("#acts [data-bp]").forEach(b => b.classList.toggle("on", !mode && b.dataset.bp === act && +b.dataset.c === cardIdx && !(b.classList.contains("bp-item") && b.nextElementSibling?.classList.contains("bp-chips"))));
+  document.querySelectorAll("#acts [data-bp]").forEach(b => b.setAttribute("aria-current", b.classList.contains("on") ? "step" : "false"));
   document.querySelectorAll("#acts .bp-ex").forEach(r => r.classList.toggle("on", !!r.querySelector(".bp-chip.on, .bp-item.on")));
   renderBookBar();
 }

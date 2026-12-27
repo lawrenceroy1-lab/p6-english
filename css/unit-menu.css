@@ -1,0 +1,122 @@
+/* Unit navigation only: quiet, theme-aware rows with generous hit areas.
+   Keep the right-side lesson index and winter page background untouched. */
+.unit-wrap .unit-side {
+  --menu-text: var(--on-sky, #17212f);
+  --menu-muted: var(--on-sky-2, #536174);
+  --menu-hover: rgba(128,128,128,.12);
+  --menu-active: rgba(155,165,180,.24);
+}
+.unit-wrap .unit-side .menu-icon {
+  display: block; flex: 0 0 20px; width: 20px; height: 20px;
+  color: currentColor;
+}
+.unit-wrap .unit-side .upath,
+.unit-wrap .unit-side .bpath { gap: 2px; }
+.unit-wrap .unit-side .pgroup,
+.unit-wrap .unit-side .bp-group {
+  background: transparent !important; border: 0 !important;
+  border-radius: 12px; box-shadow: none !important; overflow: visible;
+}
+.unit-wrap .unit-side .pgroup > summary,
+.unit-wrap .unit-side .bp-h {
+  min-width: 0; min-height: 44px; padding: 9px 10px; box-sizing: border-box;
+  display: flex; align-items: center; gap: 9px;
+  font-size: .78em; font-weight: 800; line-height: 1.35;
+  border-radius: 10px; color: var(--menu-text) !important;
+  background: transparent !important;
+}
+.unit-wrap .unit-side .pgroup > summary:hover,
+.unit-wrap .unit-side .bp-h:hover { background: var(--menu-hover) !important; }
+.unit-wrap .unit-side .pgname,
+.unit-wrap .unit-side .menu-label { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.unit-wrap .unit-side .pgroup > summary::after,
+.unit-wrap .unit-side .bp-h::after {
+  content: ""; display: block; width: 8px; height: 8px; flex: 0 0 8px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); margin: 0 4px 0 auto; color: var(--menu-muted);
+  transition: none;
+}
+.unit-wrap .unit-side .pgroup[open] > summary::after,
+.unit-wrap .unit-side .bp-group[open] > .bp-h::after {
+  transform: rotate(45deg); margin-top: -4px;
+}
+.unit-wrap .unit-side .pgroup > summary .th,
+.unit-wrap .unit-side .bp-h .th {
+  color: var(--menu-muted) !important; display: block !important; margin: 2px 0 0;
+  font-size: .76em; font-weight: 600;
+}
+.unit-wrap .unit-side .pitems,
+.unit-wrap .unit-side .bp-body {
+  margin: 0 0 6px 19px; border-left: 1px solid var(--card-line, rgba(128,128,128,.25));
+  padding: 0 0 0 8px; gap: 2px;
+}
+.unit-wrap .unit-side .pstep,
+.unit-wrap .unit-side .pgame,
+.unit-wrap .unit-side .bp-item,
+.unit-wrap .unit-side .bp-chip,
+.unit-wrap .unit-side .bp-games .act,
+.unit-wrap .unit-side .tab,
+.unit-wrap .unit-side .unitbar .ubtn,
+.unit-wrap .unit-side .menu-page {
+  min-width: 0; min-height: 44px; box-sizing: border-box;
+  padding: 8px 10px; border: 0 !important; border-radius: 10px;
+  color: var(--menu-text) !important; background: transparent !important;
+  box-shadow: none !important; text-align: left;
+  font-size: .72em; line-height: 1.35; font-weight: 650;
+  text-decoration: none;
+}
+.unit-wrap .unit-side .pstep:hover,
+.unit-wrap .unit-side .pgame:hover,
+.unit-wrap .unit-side .bp-item:hover,
+.unit-wrap .unit-side .bp-chip:hover,
+.unit-wrap .unit-side .bp-games .act:hover,
+.unit-wrap .unit-side .tab:hover,
+.unit-wrap .unit-side .unitbar .ubtn:hover,
+.unit-wrap .unit-side .menu-page:hover { background: var(--menu-hover) !important; }
+.unit-wrap .unit-side .pstep.on,
+.unit-wrap .unit-side .pgame.on,
+.unit-wrap .unit-side .bp-item.on,
+.unit-wrap .unit-side .bp-ex.on > .bp-item:not(.on),
+.unit-wrap .unit-side .bp-chip.on,
+.unit-wrap .unit-side .bp-games .act.on,
+.unit-wrap .unit-side .tab.on,
+.unit-wrap .unit-side .unitbar .ubtn.on,
+.unit-wrap .unit-side .menu-page[aria-current="page"] {
+  background: var(--menu-active) !important; color: var(--menu-text) !important;
+  box-shadow: none !important; font-weight: 800;
+}
+.unit-wrap .unit-side .ppg,
+.unit-wrap .unit-side .bp-p,
+.unit-wrap .unit-side .bp-item.on .bp-p,
+.unit-wrap .unit-side .bp-h small,
+.unit-wrap .unit-side .pgsub,
+.unit-wrap .unit-side .ubtn .th,
+.unit-wrap .unit-side .tab .th,
+.unit-wrap .unit-side .tab.on .th,
+.unit-wrap .unit-side .bp-games .act .th {
+  color: var(--menu-muted) !important; opacity: 1;
+}
+.unit-wrap .unit-side .bp-n { background: transparent; color: var(--menu-muted); }
+.unit-wrap .unit-side .bp-h small { font-size: .72em; white-space: normal; flex: 0 0 auto; }
+.unit-wrap .unit-side .pname { min-width: 0; overflow-wrap: anywhere; }
+.unit-wrap .unit-side .menu-pages { margin-left: 15px; padding-left: 7px; border-left: 1px solid var(--card-line, rgba(128,128,128,.25)); }
+.unit-wrap .unit-side .menu-page { display: flex; align-items: center; gap: 8px; }
+.unit-wrap .unit-side .menu-page .th { color: var(--menu-muted); font-size: .76em; margin: 0; }
+.unit-wrap .unit-side .pgrid,
+.unit-wrap .unit-side .bp-games { display: flex; flex-direction: column; gap: 2px; }
+.unit-wrap .unit-side .pgame,
+.unit-wrap .unit-side .bp-games .act { justify-content: flex-start; gap: 6px; }
+.unit-wrap .unit-side .bp-games .act { min-height: 44px !important; }
+.unit-wrap .unit-side .bp-chip { min-width: 44px; text-align: center; }
+.unit-wrap .unit-side .lesson-buttons { gap: 2px; }
+.unit-wrap .unit-side .tab { display: flex; align-items: center; gap: 9px; }
+.unit-wrap .unit-side .unitbar .ubtn { flex: 1 1 100%; display: flex; align-items: center; justify-content: flex-start; gap: 7px; }
+.unit-wrap .unit-side #tabs :focus-visible,
+.unit-wrap .unit-side #acts :focus-visible,
+.unit-wrap .unit-side #unitBar :focus-visible {
+  outline: 2px solid var(--gold, #405675) !important; outline-offset: -2px;
+}
+
+.unit-wrap .unit-side .bp-group:not([open]) > .bp-h::after { transform: rotate(-45deg); }
+.unit-wrap .unit-side .unitbar { display: flex !important; flex-direction: column; gap: 2px; }
+.unit-wrap .unit-side .unitbar .ubtn { flex: 0 0 auto; width: 100%; }
