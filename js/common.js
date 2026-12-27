@@ -212,16 +212,21 @@ function askName(force, teacherOnly = false) {
     if (teacherOnly && prior && prior.teacher) who.value = teacherWho() || prior.name || "";
     if (who.value) pin.focus(); else who.focus();
     who.onkeydown = e => { if (e.key === "Enter") pin.focus(); };
+    let loginChecking = false;
     const go = async () => {
+      if (loginChecking) return;
       const err = wrap.querySelector("#tErr");
       if (!SHEET_URL) { err.textContent = "The Google Sheet is not connected."; return; }
       err.textContent = "Checking…";
+      loginChecking = true;
+      const submit = wrap.querySelector("#tGo"); submit.disabled = true;
       const w = who.value.trim();
       const r = await teacherLogin(pin.value.trim(), w);
-      if (!r.ok) { err.textContent = r.error || "Wrong password."; return; }
+      if (!r.ok) { loginChecking = false; submit.disabled = false; err.textContent = r.error || "Wrong password."; return; }
       try { sessionStorage.setItem("tpin", pin.value.trim()); sessionStorage.setItem("twho", w); } catch (e) { }
       store.set("student", { name: r.name || "T. Roy", cls: "Teacher", teacher: true, v: 2 });
       wrap.remove(); renderStudentBar();
+      logStaffLogin(r);
       if (typeof onTeacherLogin === "function") onTeacherLogin(r);
     };
     wrap.querySelector("#tGo").onclick = go;
@@ -273,6 +278,22 @@ async function flushVisitQueue() {
       if (JSON.stringify(store.get(visitQueueKey, [])[0]) === JSON.stringify(row)) break;
     }
   } finally { visitFlushing = false; }
+}
+// Record only a successful, named, server-verified staff sign-in from the login dialog.
+function logStaffLogin(result) {
+  if (!result || result.ok !== true || !SHEET_URL || typeof result.name !== "string") return;
+  const name = result.name.trim();
+  const identity = name.normalize("NFKC").toLowerCase().replace(/[.\s]/g, "");
+  if (!name || isTestName(name) || ["roy", "troy", "teacherroy", "lawrence", "tlawrence", "teacherlawrence", "lawrenceadakalathvajose", "teacher"].includes(identity)) return;
+  const row = { subject: SUBJECT, datetime: thaiVisitStamp(Date.now()), name, cls: "Staff", activity: "Staff Login", section: SECTION_TAG, unit: "", score: 0, total: 0, time: 0 };
+  const queue = store.get(visitQueueKey, []);
+  queue.push(row);
+  store.set(visitQueueKey, queue);
+  if (!store.get(visitQueueKey, []).some(r => JSON.stringify(r) === JSON.stringify(row))) {
+    // If local storage is blocked, attempt the same no-score row once without pretending it is durable.
+    try { fetch(SHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(row), keepalive: true }).catch(() => {}); } catch(e) {}
+  }
+  flushVisitQueue();
 }
 function logStudentLogin() {
   const s = getStudent(); if (!s || s.teacher || !SHEET_URL || /^test/i.test(String(s.name || ""))) return;
