@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Simplified front view of the liver, stomach, small intestine, and colon">
+<rect width="1200" height="800" rx="28" fill="#f7fbfa"/>
+<g font-family="DejaVu Sans, sans-serif" font-weight="700" fill="#17324d" text-anchor="middle">
+<text x="600" y="47" font-size="43">Organs that help us digest food</text>
+<text x="600" y="87" font-size="25" fill="#526d79" font-weight="400">Simplified front view • not to scale</text>
+</g>
+<path d="M542 121 L542 177 Q480 184 428 218 Q388 249 402 325 L418 385 Q423 433 405 494 Q387 562 402 649 L422 740 Q600 771 778 740 L798 649 Q813 562 795 494 Q777 433 782 385 L798 325 Q812 249 772 218 Q720 184 658 177 L658 121 Z" fill="#f7ded2" stroke="#bd8f80" stroke-width="4"/>
+<path d="M464 286 Q600 230 736 286 L755 695 Q600 728 445 695 Z" fill="#fff4e9" stroke="#b8c8bc" stroke-width="4"/>
+<!-- food tube behind stomach -->
+<path d="M610 151 C604 190 600 228 607 270 C616 303 635 315 649 332" fill="none" stroke="#9c6867" stroke-width="23" stroke-linecap="round"/>
+<path d="M610 151 C604 190 600 228 607 270 C616 303 635 315 649 332" fill="none" stroke="#e5a4a0" stroke-width="15" stroke-linecap="round"/>
+<!-- stomach on patient's left -->
+<path d="M646 304 Q670 265 706 295 C740 322 744 376 725 413 C706 454 663 461 619 444 Q598 431 607 416 Q626 398 649 392 C671 382 665 362 646 344 Q635 329 646 304Z" fill="#e8a15e" stroke="#a55e33" stroke-width="5"/>
+<!-- liver on patient's right, partially over stomach -->
+<path d="M456 304 C467 256 548 250 606 264 Q650 276 657 301 C632 322 601 353 554 370 C515 383 478 376 459 351 Q450 334 456 304Z" fill="#a64948" stroke="#773431" stroke-width="5"/>
+<!-- small intestine, central coils, continuous and under colon frame -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M621 446 C596 454 561 469 556 488 C550 509 642 505 659 518 C677 533 648 545 584 546 C535 548 539 575 576 581 C609 586 662 570 665 599 C668 623 614 616 577 628 C551 634 553 648 583 653 C612 658 643 645 645 667" stroke="#9a5265" stroke-width="27"/>
+<path d="M621 446 C596 454 561 469 556 488 C550 509 642 505 659 518 C677 533 648 545 584 546 C535 548 539 575 576 581 C609 586 662 570 665 599 C668 623 614 616 577 628 C551 634 553 648 583 653 C612 658 643 645 645 667" stroke="#efa6b4" stroke-width="20"/>
+<!-- colon: ascending at viewer left, across then descending viewer right, sigmoid -->
+<path d="M507 646 Q490 632 490 606 L490 493 Q490 458 526 456 L676 456 Q712 456 715 491 L715 619 Q711 652 681 658 Q641 663 618 685 L618 711" stroke="#785b88" stroke-width="43"/>
+<path d="M507 646 Q490 632 490 606 L490 493 Q490 458 526 456 L676 456 Q712 456 715 491 L715 619 Q711 652 681 658 Q641 663 618 685 L618 711" stroke="#bda0ca" stroke-width="33"/>
+<path d="M501 631 Q520 634 524 648" stroke="#785b88" stroke-width="7"/>
+</g>
+<g fill="none" stroke="#3a5868" stroke-width="4" stroke-linecap="round">
+<path d="M477 321 L376 321 L285 275"/><path d="M710 358 L817 358 L900 315"/>
+<path d="M490 555 L365 555 L285 600"/><path d="M633 574 L824 574 L900 610"/>
+</g>
+<g fill="#17324d">
+<circle cx="477" cy="321" r="6"/><circle cx="710" cy="358" r="6"/><circle cx="490" cy="555" r="6"/><circle cx="633" cy="574" r="6"/>
+</g>
+<g font-family="DejaVu Sans, sans-serif" font-size="38" font-weight="700" fill="#17324d" text-anchor="middle">
+<rect x="35" y="227" width="260" height="91" rx="16" fill="#f4d6d0" stroke="#a64948" stroke-width="3"/><text x="165" y="283">Liver</text>
+<rect x="905" y="267" width="260" height="91" rx="16" fill="#ffe5c4" stroke="#d59054" stroke-width="3"/><text x="1035" y="323">Stomach</text>
+<rect x="35" y="553" width="260" height="91" rx="16" fill="#eee4f4" stroke="#9a7cad" stroke-width="3"/><text x="165" y="609">Colon</text>
+<rect x="905" y="558" width="260" height="106" rx="16" fill="#fce0e5" stroke="#d28091" stroke-width="3"/><text x="1035" y="602">Small</text><text x="1035" y="645">intestine</text>
+</g>
+</svg>
