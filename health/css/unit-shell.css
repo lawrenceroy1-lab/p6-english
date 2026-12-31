@@ -59,3 +59,40 @@
   .unit-wrap .learn-card table.t { width: 100%; table-layout: fixed; }
   .unit-wrap .learn-card table.t td, .unit-wrap .learn-card table.t th { padding: 6px; overflow-wrap: anywhere; }
 }
+
+
+/* First-view lesson image: no lazy blank area and no hidden failure. Measured aspect reserves
+   the correct space before load; a contained picture preserves every label and all edges. */
+html[data-subject="health"] { --lesson-topbar: 60px; --lesson-bookbar: 0px; }
+html[data-subject="health"] .unit-wrap .lesson-image-frame {
+  position: relative; width: min(100%, var(--hero-width,720px), 720px);
+  aspect-ratio: var(--hero-ratio, 4 / 3); margin: 6px auto 4px;
+  border-radius: 14px; background: #f2f6fa; overflow: hidden;
+  scroll-margin-top: calc(var(--lesson-topbar) + var(--lesson-bookbar) + 12px);
+  display: grid; place-items: center; min-width: 0;
+}
+html[data-subject="health"] .unit-wrap .lesson-image-frame .picture-hero {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 100%;
+}
+html[data-subject="health"] .unit-wrap .lesson-image-frame img.lesson-hero-image {
+  width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; margin: 0; border-radius: 0; display: block;
+}
+html[data-subject="health"] .unit-wrap .lesson-image-frame[data-state="ready"] { background: transparent; }
+html[data-subject="health"] .unit-wrap .lesson-image-frame:not([data-state="ready"]) .picture-hero { visibility: hidden; pointer-events: none; }
+html[data-subject="health"] .unit-wrap .lesson-image-frame[data-state="ready"] .lesson-image-status,
+html[data-subject="health"] .unit-wrap .lesson-image-frame[data-state="error"] .lesson-image-status { display: none; }
+html[data-subject="health"] .unit-wrap .lesson-image-status { color: #40546c; font: inherit; font-size: .75em; padding: 12px; }
+html[data-subject="health"] .unit-wrap .lesson-image-retry {
+  position: relative; z-index: 1; border: 2px solid #0d9488; border-radius: 12px; background: #fff; color: #145d60;
+  cursor: pointer; min-height: 44px; padding: 12px; max-width: calc(100% - 24px); font: inherit; font-size: .8em; font-weight: 700; text-align: center;
+}
+html[data-subject="health"] .unit-wrap .lesson-image-retry[hidden] { display: none !important; }
+@media (min-width: 900px) {
+  html[data-subject="health"] .unit-wrap .lesson-image-frame {
+    max-height: clamp(210px, calc(100svh - var(--lesson-topbar) - 225px), 460px);
+  }
+}
+@media (max-width: 600px) {
+  html[data-subject="health"] .unit-wrap #bookBar .bookbar { top: var(--lesson-topbar); }
+}

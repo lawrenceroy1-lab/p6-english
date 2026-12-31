@@ -33,6 +33,79 @@ const unitName = d => isNaN(+d.unit) ? d.title : `Unit ${Number(d.unit)}: ${d.ti
 const fig = () => "";                       // (maths diagrams: not used on the Health site)
 const img = (src, alt, cls) => src ? `<img class="${cls || "wimg"}" src="${src}" alt="${esc(alt || "")}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : "";
 
+// MAIN LESSON IMAGE: dimensions are measured from the existing Health image files.
+// The optional third entry is a compressed WebP for display; full-size link keeps the original.
+const LESSON_IMAGE_META = {"img/app/icon-180.png":[180,180],"img/app/icon-192.png":[192,192],"img/app/icon-512.png":[512,512],"img/drawit/health-heart.jpg":[900,600],"img/drawit/health-respiratory.jpg":[900,600],"img/projects/warmup.webp":[1000,667],"img/unit01/blood-cells.svg":[600,270],"img/unit01/blood-path.svg":[600,460],"img/unit01/blood-vessels.svg":[600,300],"img/unit01/body-systems-overview.svg":[600,260],"img/unit01/body-systems.svg":[600,260],"img/unit01/breathe-in-out.svg":[620,380],"img/unit01/breathing-organs.svg":[520,440],"img/unit01/circulatory-care-scenes.webp":[1200,800],"img/unit01/clean-healthy-shelf.webp":[1200,800],"img/unit01/cycle.svg":[600,470],"img/unit01/female-organs-outline.svg":[1200,800],"img/unit01/heart-chambers.svg":[560,470],"img/unit01/learning-alveoli-exchange.svg":[900,570],"img/unit01/learning-breathing-motion.svg":[900,470],"img/unit01/learning-heart-flow.svg":[900,570],"img/unit01/learning-respiratory-path.svg":[900,555],"img/unit01/male-organs-outline.svg":[1200,800],"img/unit01/respiratory-care-scenes.webp":[1200,800],"img/unit01/textbook-alveoli-3d.webp":[1500,1000],"img/unit01/textbook-bloodcells-3d.webp":[1500,1000],"img/unit01/textbook-breathing-3d-outward.png":[1536,1024,"img/unit01/textbook-breathing-3d-outward-fast.webp"],"img/unit01/textbook-breathing-3d.webp":[1500,1000],"img/unit01/textbook-heart-3d.webp":[1500,1000],"img/unit01/textbook-organs-3d.webp":[1500,1000],"img/unit01/textbook-respiratory-3d.webp":[1500,1000],"img/unit01/textbook-vessels-3d.webp":[1500,844],"img/unit01/tummy-window-organs.svg":[1200,800],"img/unit02/bridges-between-us.webp":[1200,800],"img/unit02/dollhouse-family-evening.webp":[1200,800],"img/unit02/four-currents-boat.webp":[1200,800],"img/unit02/friendship-scenes.webp":[1440,960],"img/unit02/group-work-scene.webp":[1200,800],"img/unit02/learning-friendship.svg":[900,883],"img/unit02/stop-go-tell.webp":[1200,800],"img/unit03/birdflu-stay-back.webp":[1200,800],"img/unit03/cholera-water-gates.webp":[1200,800],"img/unit03/environment-care-scenes.webp":[1200,800],"img/unit03/flu-catch-sneeze.webp":[1200,800],"img/unit03/hiv-friendship-safe.webp":[1200,800],"img/unit03/learning-disease-prevention-verified.svg":[900,640],"img/unit03/learning-disease-prevention.svg":[900,640],"img/unit03/learning-environment-five.svg":[900,930],"img/unit03/learning-germ-routes.svg":[900,630],"img/unit03/lepto-rubber-boots.webp":[1200,800],"img/unit03/pollution-body-map.svg":[1200,800],"img/unit03/typhoid-fly-path.webp":[1200,800],"img/unit04/go-bag-exploded.webp":[1200,800],"img/unit04/help-friend-healthy-choice.webp":[1200,800],"img/unit04/help-friend-thai-school.jpg":[1536,1024,"img/unit04/help-friend-thai-school-fast.webp"],"img/unit04/learning-disaster-safety.svg":[900,874],"img/unit04/learning-drought-storms-verified.svg":[900,884],"img/unit04/learning-drought-storms.svg":[900,884],"img/unit04/learning-quake-tsunami-label-verified.svg":[900,744],"img/unit04/learning-quake-tsunami.svg":[900,744],"img/unit04/learning-water-disasters.svg":[900,884],"img/unit04/refuse-peer-pressure-safe.webp":[1200,800],"img/unit04/refuse-peer-pressure-thai-school.jpg":[1536,1024,"img/unit04/refuse-peer-pressure-thai-school-fast.webp"],"img/unit04/shelter-three-effects.webp":[1200,800],"img/unit05/fitt-principles-labelled.svg":[1200,800],"img/unit05/fitt-principles-photo.webp":[1200,800],"img/unit05/learning-balance-safety.svg":[900,480],"img/unit05/learning-gymnastics-safety.svg":[900,650],"img/unit05/learning-makruk-moves.svg":[900,930],"img/unit05/learning-movement-types.svg":[900,884],"img/unit05/learning-relay-games-verified.svg":[900,880],"img/unit05/learning-relay-games.svg":[900,880],"img/unit05/learning-roll-safety.svg":[900,480],"img/unit05/learning-tower-safety.svg":[900,480],"img/unit05/movement-sports-realistic.webp":[1200,800],"img/unit05/movement-sports-service-zone.jpg":[1536,1024,"img/unit05/movement-sports-service-zone-fast.webp"],"img/unit05/rhythmic-exercise-photo.webp":[1200,800],"img/unit05/sports-games-rattan-relay.webp":[1200,800],"img/unit06/fitness-improvement-four-activities.webp":[1200,800],"img/unit06/fitness-tests-six-realistic.webp":[1500,1170],"img/unit06/learning-fitness-tests.svg":[900,880],"img/unit06/learning-long-jump.svg":[900,660],"img/unit06/learning-relay-baton.svg":[900,660],"img/unit06/learning-takraw-contact-verified.svg":[900,900],"img/unit06/learning-takraw-contact.svg":[900,900],"img/unit06/learning-volleyball-net-skills.svg":[900,885],"img/unit06/learning-volleyball-serve.svg":[900,610],"img/unit06/long-jump-nearest-sand-mark.webp":[1320,880],"img/unit06/relay-anticlockwise-baton-photo.webp":[1320,1110],"img/unit06/takraw-circle-court.svg":[1200,800],"img/unit06/takraw-woven-ball-practice.webp":[1320,880],"img/unit06/track-and-field-photo.webp":[1200,800],"img/unit06/underhand-pass.webp":[1200,800],"img/unit06/volleyball-court-rotation-exact.svg":[1200,800],"img/unit06/volleyball-familiarisation-photo.webp":[1320,880],"img/unit06/volleyball-set-spike-block-photo.webp":[1320,880]};
+function lessonHero(src,alt,cls) {
+  const [w,h,fast] = LESSON_IMAGE_META[src] || [1200,900];
+  const display = fast || src;
+  return `<div class="lesson-image-frame" data-state="loading" style="--hero-ratio:${w} / ${h};--hero-width:${w}px"><a class="picture-hero" href="${esc(src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}"><img class="${esc(cls || "limg")} lesson-hero-image" src="${esc(display)}" width="${w}" height="${h}" alt="${esc(alt || "")}" loading="eager" fetchpriority="high" decoding="async" data-full-src="${esc(src)}" data-display-src="${esc(display)}" data-retries="0"></a><span class="lesson-image-status" role="status">${U("Loading lesson picture…", "กำลังโหลดภาพบทเรียน…")}</span><button type="button" class="lesson-image-retry" hidden>${U("Picture did not load. Tap to retry.", "โหลดภาพไม่สำเร็จ แตะเพื่อลองอีกครั้ง")}</button></div>`;
+}
+function imageState(el,state) {
+  const frame = el.closest(".lesson-image-frame");
+  if (!frame) return;
+  frame.dataset.state = state;
+  frame.querySelector(".lesson-image-retry").hidden = state !== "error";
+}
+function retryLessonHero(el, manual) {
+  if (!el.isConnected) return;
+  imageState(el,"loading");
+  el.dataset.retries = manual ? "0" : "1";
+  const original = el.dataset.fullSrc, display = el.dataset.displaySrc;
+  const path = manual ? display : original;
+  const url = new URL(path,location.href);
+  url.searchParams.set("imageRetry",Date.now().toString());
+  el.src = url.href;
+}
+document.addEventListener("load", e => {
+  if (e.target.matches?.(".lesson-hero-image")) imageState(e.target,"ready");
+}, true);
+document.addEventListener("error", e => {
+  const el = e.target;
+  if (!el.matches?.(".lesson-hero-image")) return;
+  if (el.dataset.retries === "0") retryLessonHero(el,false);
+  else imageState(el,"error");
+}, true);
+document.addEventListener("click", e => {
+  const btn = e.target.closest?.(".lesson-image-retry");
+  if (!btn) return;
+  const el = btn.closest(".lesson-image-frame")?.querySelector(".lesson-hero-image");
+  if (el) retryLessonHero(el,true);
+});
+function syncLessonBarHeight() {
+  const top = document.querySelector("header.topbar");
+  const bar = document.querySelector("#bookBar .bookbar");
+  const topHeight = Math.ceil(top?.getBoundingClientRect().height || 60);
+  const bookHeight = matchMedia("(max-width: 600px)").matches ? Math.ceil(bar?.getBoundingClientRect().height || 0) : 0;
+  document.documentElement.style.setProperty("--lesson-topbar", topHeight + "px");
+  document.documentElement.style.setProperty("--lesson-bookbar", bookHeight + "px");
+  return topHeight + bookHeight;
+}
+window.addEventListener("resize",syncLessonBarHeight);
+if ("ResizeObserver" in window) {
+  const top = document.querySelector("header.topbar");
+  if (top) new ResizeObserver(syncLessonBarHeight).observe(top);
+}
+// After the mobile contents menu closes, keep the heading and primary illustration in view.
+// Do not scroll a laptop that already shows the picture; use the measured bar height, not 70px.
+function revealLessonEntry(first) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const offset = syncLessonBarHeight() + 8;
+    const frame = view().querySelector(".lesson-image-frame");
+    if (frame) {
+      const r = frame.getBoundingClientRect();
+      if (r.top >= offset && r.bottom <= window.innerHeight) return;
+      const card = frame.closest(".learn-card") || frame;
+      const c = card.getBoundingClientRect();
+      const target = r.height <= window.innerHeight - offset && r.bottom - c.top <= window.innerHeight - offset ? c : r;
+      window.scrollTo({top:Math.max(0,target.top + window.scrollY - offset),behavior:"instant"});
+    } else if (!first) {
+      const v = document.getElementById("bookBar") || view();
+      window.scrollTo({top:Math.max(0,v.getBoundingClientRect().top + window.scrollY - offset),behavior:"instant"});
+    }
+  }));
+}
+
 // One gallery per illustrated card. The existing primary image remains the hero;
 // only genuine extra image references, if supplied, appear as small tiles.
 function cardGallery(item, alt, cls) {
@@ -41,7 +114,7 @@ function cardGallery(item, alt, cls) {
   const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src) === i);
   if (!unique.length) return "";
   const [hero,...tiles] = unique;
-  return `<figure class="picture-gallery"><a class="picture-hero" href="${esc(hero.src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${img(hero.src, hero.alt, cls)}</a>${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
+  return `<figure class="picture-gallery">${lessonHero(hero.src,hero.alt,cls)}${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
 }
 
 // ---------- Load ----------
@@ -158,8 +231,8 @@ function go(first) {
     ({ learn: Learn, words: Words, book: s => Exercises(s, "book"), wb: s => Exercises(s, "wb"), speak: Speak, spell: Spell,
        flash: Flash, match: Match, sort: Sort, build: Build, quiz: Quiz, battle: Battle })[act](sec);
   }
-  if (!first) { const v = document.getElementById("bookBar") || view(); window.scrollTo({ top: Math.max(0, v.getBoundingClientRect().top + window.scrollY - 70), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }); }
   renderBookBar();
+  revealLessonEntry(first);
 }
 
 // "Next activity" button at the end of an activity (and "Next lesson" at the end of a lesson)
@@ -320,7 +393,7 @@ function Learn(sec) {
       </div>
       ${bookBottom("learn", i, ["lp", "ln"])}
       <div class="dots">Card ${i + 1} of ${cards.length}</div>`, sideList(U("📘 All cards", "ทุกบัตร"), cards.map(c => plain(c.title)), i))}</div>`;
-    onJump(k => { i = k; draw(); });
+    onJump(k => { i = k; draw(); renderBookBar(); revealLessonEntry(false); });
     wireBookBottom("learn", i, ["lp", "ln"]);
     noteCard(i);
     wireNextAct();
