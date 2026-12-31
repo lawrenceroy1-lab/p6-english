@@ -59,3 +59,21 @@
   .unit-wrap .learn-card table.t { width: 100%; table-layout: fixed; }
   .unit-wrap .learn-card table.t td, .unit-wrap .learn-card table.t th { padding: 6px; overflow-wrap: anywhere; }
 }
+
+/* Core picture first, retained in its original aspect ratio; extra tiles only are lazy. */
+.unit-wrap .picture-gallery img.limg {
+  display: block; width: auto; height: auto; max-width: 100%;
+  max-height: min(49vh, 440px); object-fit: contain; margin: 6px auto;
+}
+.unit-wrap .lesson-picture { max-width: 100%; object-fit: contain; }
+.unit-wrap .picture-gallery img.wimg { height: auto; max-height: 40vh; }
+.unit-wrap .picture-retry {
+  display: block; margin: 8px auto; padding: 10px 14px; min-height: 44px;
+  border: 1px solid #b45309; background: #fff7ed; color: #92400e;
+  border-radius: 10px; cursor: pointer; font: inherit; font-size: .8em; font-weight: 700;
+}
+.unit-wrap .picture-unavailable { background: #f8fafc; border: 1px dashed #94a3b8; }
+@media (max-width: 699px) {
+  .unit-wrap .word-card .wpic { order: -1; }
+  .unit-wrap .picture-gallery img.limg { max-height: 45vh; }
+}

@@ -33,7 +33,45 @@ const view = () => document.getElementById("view");
 const unitNo = () => isNaN(+DATA.unit) ? DATA.unit : Number(DATA.unit);
 const unitName = d => isNaN(+d.unit) ? d.title : `Unit ${Number(d.unit)}: ${d.title}`;
 const fig = () => "";                       // (maths diagrams: not used on the English site)
-const img = (src, alt, cls) => src ? `<img class="${cls || "wimg"}" src="${src}" alt="${esc(alt || "")}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : "";
+function img(src, alt, cls) {
+  if (!src) return "";
+  const key = String(src).replace(/^\.\//, "").split(/[?#]/)[0];
+  const [w,h] = (typeof EN_PICTURE_SIZES !== "undefined" && EN_PICTURE_SIZES[key]) || [1200,800];
+  const extra = cls === "gallery-thumb";
+  return `<img class="${cls || "wimg"} lesson-picture" width="${w}" height="${h}" loading="${extra ? "lazy" : "eager"}" fetchpriority="${extra ? "low" : "high"}" decoding="async" alt="${esc(alt || "")}" src="${esc(src)}">`;
+}
+// Retry transient failures once, then offer an explicit, accessible retry.
+// Capture non-bubbling image error/load events before any cards are rendered.
+document.addEventListener("error", e => {
+  const pic = e.target;
+  if (!(pic instanceof HTMLImageElement) || !pic.classList.contains("lesson-picture")) return;
+  if (!pic.dataset.retried) {
+    pic.dataset.retried = "1";
+    pic.dataset.originalSrc = pic.getAttribute("src");
+    const url = new URL(pic.dataset.originalSrc, document.baseURI);
+    url.searchParams.set("picture_retry", Date.now());
+    pic.src = url.href;
+    return;
+  }
+  if (pic._retryButton?.isConnected) return;
+  pic.classList.add("picture-unavailable");
+  const button = document.createElement("button");
+  button.type = "button"; button.className = "picture-retry";
+  button.textContent = thaiOn() ? "Picture did not load. Tap to try again. / โหลดภาพไม่สำเร็จ แตะเพื่อลองอีกครั้ง" : "Picture did not load. Tap to try again.";
+  button.addEventListener("click", event => {
+    event.preventDefault(); event.stopPropagation();
+    button.remove(); pic.classList.remove("picture-unavailable"); delete pic.dataset.retried;
+    pic.src = pic.dataset.originalSrc;
+  });
+  (pic.closest("a, button") || pic).after(button);
+  pic._retryButton = button;
+}, true);
+document.addEventListener("load", e => {
+  const pic = e.target;
+  if (!(pic instanceof HTMLImageElement) || !pic.classList.contains("lesson-picture")) return;
+  pic._retryButton?.remove(); pic.classList.remove("picture-unavailable");
+  if (pic.naturalWidth && pic.naturalHeight) { pic.width = pic.naturalWidth; pic.height = pic.naturalHeight; }
+}, true);
 
 // One gallery per illustrated card. The existing primary image remains the hero;
 // only genuine extra image references, if supplied, appear as small tiles.
@@ -300,6 +338,19 @@ function renderBackBars() {
 function firstAct() { const p = PATH.find(x => x.s === secIdx); return p ? p.a : ACTS.find(a => a.has(DATA.sections[secIdx])).id; }
 function actList() { return ACTS.filter(a => a.has(DATA.sections[secIdx])); }
 
+// The old offset belonged to a sidebar tool button, not the content.
+function revealActiveCard() {
+  const main = view(), bar = document.querySelector(".topbar");
+  const card = main.querySelector(".learn-card, .word-card, .q-card, .flash-area");
+  if (!card || !card.querySelector(".lesson-picture")) return;
+  const place = () => {
+    if (!card.isConnected) return;
+    const top = Math.max(0, card.getBoundingClientRect().top + scrollY - (bar?.getBoundingClientRect().height || 0) - 12);
+    window.scrollTo({top, behavior:"instant"});
+  };
+  place(); requestAnimationFrame(place);
+}
+
 function go(first) {
   if (cleanup) { cleanup(); cleanup = null; }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -313,7 +364,7 @@ function go(first) {
     ({ learn: Learn, words: Words, book: s => Exercises(s, "book"), wb: s => Exercises(s, "wb"), speak: Speak, spell: Spell,
        flash: Flash, match: Match, sort: Sort, build: Build, quiz: Quiz, battle: Battle })[act](sec);
   }
-  if (!first) window.scrollTo({ top: document.getElementById("unitBar").offsetTop - 10, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  revealActiveCard();
 }
 
 // "Next activity" button at the end of an activity (and "Next lesson" at the end of a lesson)
@@ -412,9 +463,9 @@ function Learn(sec) {
       </div>
       ${backNext(i, cards.length, ["lp", "ln"], "card")}
       <div class="dots">Card ${i + 1} of ${cards.length}</div>`, sideList(U("📘 All cards", "ทุกบัตร"), cards.map(c => plain(c.title)), i))}</div>`;
-    onJump(k => { i = k; draw(); });
-    on("lp", () => { i--; draw(); });
-    on("ln", () => { i++; draw(); });
+    onJump(k => { i = k; draw(); revealActiveCard(); });
+    on("lp", () => { i--; draw(); revealActiveCard(); });
+    on("ln", () => { i++; draw(); revealActiveCard(); });
     wireNextAct();
   }
   draw();
@@ -440,9 +491,9 @@ function Words(sec) {
       </div>
       ${backNext(i, ws.length, ["wp", "wn"])}
       <div class="dots">Word ${i + 1} of ${ws.length}</div>`, sideList(U("🖼️ All words", "คำศัพท์ทั้งหมด"), ws.map(x => x.w + (thaiOn() ? " · " + x.th : "")), i))}</div>`;
-    onJump(k => { i = k; draw(); });
-    on("wp", () => { i--; draw(); });
-    on("wn", () => { i++; draw(); });
+    onJump(k => { i = k; draw(); revealActiveCard(); });
+    on("wp", () => { i--; draw(); revealActiveCard(); });
+    on("wn", () => { i++; draw(); revealActiveCard(); });
     wireNextAct();
   }
   draw();
@@ -476,6 +527,7 @@ function Exercises(sec, which) {
         <div class="q-body">
           ${q.inst ? `<div class="q-inst">${tb(q.inst)}</div>` : ""}
           ${q.pic ? `<div class="q-pic">${q.pic}</div>` : ""}
+          ${q.img ? cardGallery(q, q.imageAlt || "", "limg") : ""}
           ${q.box ? `<div class="wordbox"><b class="wb-label">${U("Word box", "กล่องคำ")}</b>${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
           <div class="q-ask"><div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div></div>
           ${choices}
@@ -649,7 +701,7 @@ function Match(sec) {
     view().innerHTML = `<div class="panel">${header(sec, T)}
       <div class="timer" id="mt">0.0 s</div>
       <p class="tapnote">${U("Tap two cards that go together. A wrong match adds 1 second.", "แตะ 2 ใบที่เข้าคู่กัน ถ้าผิดจะบวกเวลา 1 วินาที")}</p>
-      <div class="match-grid">${tiles.map((t, i) => `<button class="tile" data-i="${i}">${t.s}</button>`).join("")}</div></div>`;
+      <div class="match-grid">${tiles.map((t, i) => `<button class="tile" data-i="${i}">${t.s.replace(/<img\s+src="([^"]+)"\s+alt="([^"]*)"[^>]*>/g, (_,src,alt) => img(src, alt, "match-picture"))}</button>`).join("")}</div></div>`;
     const mt = document.getElementById("mt");
     timer = setInterval(() => { mt.textContent = (((Date.now() - t0) / 1000) + penalty).toFixed(1) + " s"; }, 100);
     view().querySelectorAll(".tile").forEach(b => b.onclick = () => {
