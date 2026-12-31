@@ -42,7 +42,7 @@
 }
 .unit-wrap .picture-gallery { margin: 0; min-width: 0; text-align: center; }
 .unit-wrap .picture-gallery .picture-tiles { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.unit-wrap .picture-gallery .picture-tiles img { display: block; width: 76px; height: 58px; object-fit: contain; border-radius: 9px; border: 1px solid var(--line); }
+.unit-wrap .picture-gallery .picture-tiles img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 9px; border: 1px solid var(--line); }
 
 /* A single lesson gallery keeps technical labels legible; full-size hero accessible by tap. */
 .unit-wrap .picture-hero { display: block; max-width: 100%; text-decoration: none; border-radius: 14px; }
@@ -96,3 +96,26 @@ html[data-subject="health"] .unit-wrap .lesson-image-retry[hidden] { display: no
 @media (max-width: 600px) {
   html[data-subject="health"] .unit-wrap #bookBar .bookbar { top: var(--lesson-topbar); }
 }
+
+/* Supplementary pictures reserve an exact aspect ratio and keep failures visible.
+   Their full-size anchor is independent of the retry control. */
+html[data-subject="health"] .unit-wrap .health-extra-frame {
+  position: relative; display: grid; place-items: center; aspect-ratio: var(--extra-ratio, 4 / 3);
+  width: min(100%, 140px); min-height: 88px; max-height: 180px; min-width: 0;
+  overflow: hidden; border-radius: 9px; background: #f2f6fa;
+}
+html[data-subject="health"] .unit-wrap .health-extra-picture {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: grid; place-items: center;
+}
+html[data-subject="health"] .unit-wrap .health-extra-picture .managed-health-image {
+  width: 100%; height: 100%; max-width: 100%; margin: 0; object-fit: contain; display: block;
+}
+html[data-subject="health"] .unit-wrap .health-extra-frame[data-state="ready"] { background: transparent; }
+html[data-subject="health"] .unit-wrap .health-extra-frame:not([data-state="ready"]) .health-extra-picture { visibility: hidden; pointer-events: none; }
+html[data-subject="health"] .unit-wrap .health-extra-frame[data-state="ready"] .lesson-image-status,
+html[data-subject="health"] .unit-wrap .health-extra-frame[data-state="error"] .lesson-image-status { display: none; }
+html[data-subject="health"] .unit-wrap .health-extra-frame .lesson-image-retry {
+  max-width: calc(100% - 8px); padding: 5px; font-size: 12px; line-height: 1.25; overflow-wrap: anywhere;
+}
+html[data-subject="health"] .unit-wrap .health-extra-frame .lesson-image-status { font-size: 12px; padding: 6px; }
+html[data-subject="health"] .unit-wrap .health-flash-picture { width: min(70%,170px); margin: 0 auto; }

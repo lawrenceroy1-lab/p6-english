@@ -31,7 +31,7 @@ const view = () => document.getElementById("view");
 const unitNo = () => isNaN(+DATA.unit) ? DATA.unit : Number(DATA.unit);
 const unitName = d => isNaN(+d.unit) ? d.title : `Unit ${Number(d.unit)}: ${d.title}`;
 const fig = () => "";                       // (maths diagrams: not used on the Health site)
-const img = (src, alt, cls) => src ? `<img class="${cls || "wimg"}" src="${src}" alt="${esc(alt || "")}" loading="lazy" decoding="async" onerror="this.style.display='none'">` : "";
+const img = (src, alt, cls) => src ? lessonExtra(src, alt, cls, false) : "";
 
 // MAIN LESSON IMAGE: dimensions are measured from the existing Health image files.
 // The optional third entry is a compressed WebP for display; full-size link keeps the original.
@@ -39,10 +39,18 @@ const LESSON_IMAGE_META = {"img/app/icon-180.png":[180,180],"img/app/icon-192.pn
 function lessonHero(src,alt,cls) {
   const [w,h,fast] = LESSON_IMAGE_META[src] || [1200,900];
   const display = fast || src;
-  return `<div class="lesson-image-frame" data-state="loading" style="--hero-ratio:${w} / ${h};--hero-width:${w}px"><a class="picture-hero" href="${esc(src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}"><img class="${esc(cls || "limg")} lesson-hero-image" src="${esc(display)}" width="${w}" height="${h}" alt="${esc(alt || "")}" loading="eager" fetchpriority="high" decoding="async" data-full-src="${esc(src)}" data-display-src="${esc(display)}" data-retries="0"></a><span class="lesson-image-status" role="status">${U("Loading lesson picture…", "กำลังโหลดภาพบทเรียน…")}</span><button type="button" class="lesson-image-retry" hidden>${U("Picture did not load. Tap to retry.", "โหลดภาพไม่สำเร็จ แตะเพื่อลองอีกครั้ง")}</button></div>`;
+  return `<div class="lesson-image-frame" data-state="loading" style="--hero-ratio:${w} / ${h};--hero-width:${w}px"><a class="picture-hero" href="${esc(src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}"><img class="${esc(cls || "limg")} lesson-hero-image managed-health-image" src="${esc(display)}" width="${w}" height="${h}" alt="${esc(alt || "")}" loading="eager" fetchpriority="high" decoding="async" data-full-src="${esc(src)}" data-display-src="${esc(display)}" data-retries="0"></a><span class="lesson-image-status" role="status">${U("Loading lesson picture…", "กำลังโหลดภาพบทเรียน…")}</span><button type="button" class="lesson-image-retry" hidden>${U("Picture did not load. Tap to retry.", "โหลดภาพไม่สำเร็จ แตะเพื่อลองอีกครั้ง")}</button></div>`;
+}
+// Supplementary tiles keep their full-size link only while the image is readable.
+// The retry button is a sibling of that link, never nested inside it.
+function lessonExtra(src,alt,cls,linked) {
+  const [w,h,fast] = LESSON_IMAGE_META[src] || [1200,900];
+  const display = fast || src;
+  const picture = `<img class="${esc(cls || "wimg")} managed-health-image" src="${esc(display)}" width="${w}" height="${h}" alt="${esc(alt || "")}" loading="lazy" fetchpriority="low" decoding="async" data-full-src="${esc(src)}" data-display-src="${esc(display)}" data-retries="0">`;
+  return `<div class="health-extra-frame ${linked ? "health-gallery-tile" : "health-flash-picture"}" data-state="loading" style="--extra-ratio:${w} / ${h}">${linked ? `<a class="health-extra-picture" href="${esc(src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${picture}</a>` : `<div class="health-extra-picture">${picture}</div>`}<span class="lesson-image-status" role="status">${U("Loading picture…", "กำลังโหลดภาพ…")}</span><button type="button" class="lesson-image-retry" hidden>${U("Retry picture", "ลองโหลดภาพอีกครั้ง")}</button></div>`;
 }
 function imageState(el,state) {
-  const frame = el.closest(".lesson-image-frame");
+  const frame = el.closest(".lesson-image-frame,.health-extra-frame");
   if (!frame) return;
   frame.dataset.state = state;
   frame.querySelector(".lesson-image-retry").hidden = state !== "error";
@@ -58,18 +66,18 @@ function retryLessonHero(el, manual) {
   el.src = url.href;
 }
 document.addEventListener("load", e => {
-  if (e.target.matches?.(".lesson-hero-image")) imageState(e.target,"ready");
+  if (e.target.matches?.(".managed-health-image")) imageState(e.target,"ready");
 }, true);
 document.addEventListener("error", e => {
   const el = e.target;
-  if (!el.matches?.(".lesson-hero-image")) return;
+  if (!el.matches?.(".managed-health-image")) return;
   if (el.dataset.retries === "0") retryLessonHero(el,false);
   else imageState(el,"error");
 }, true);
 document.addEventListener("click", e => {
   const btn = e.target.closest?.(".lesson-image-retry");
   if (!btn) return;
-  const el = btn.closest(".lesson-image-frame")?.querySelector(".lesson-hero-image");
+  const el = btn.closest(".lesson-image-frame,.health-extra-frame")?.querySelector(".managed-health-image");
   if (el) retryLessonHero(el,true);
 });
 function syncLessonBarHeight() {
@@ -114,7 +122,7 @@ function cardGallery(item, alt, cls) {
   const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src) === i);
   if (!unique.length) return "";
   const [hero,...tiles] = unique;
-  return `<figure class="picture-gallery">${lessonHero(hero.src,hero.alt,cls)}${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
+  return `<figure class="picture-gallery">${lessonHero(hero.src,hero.alt,cls)}${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => lessonExtra(t.src, t.alt, "gallery-thumb", true)).join("")}</div>` : ""}</figure>`;
 }
 
 // ---------- Load ----------
@@ -601,7 +609,7 @@ function Flash(sec) {
       <div class="btnrow"><button class="bigbtn grey" id="fp" ${pos === 0 ? "disabled" : ""}>${U("⬅ Back", "ย้อนกลับ")}</button>
         <button class="bigbtn" id="fx">${pos === order.length - 1 ? U("Finish 🏁", "จบ") : U("Next ➡", "ถัดไป")}</button></div>`,
       sideList(U("🃏 All cards", "บัตรทั้งหมด"), order.map(j => short(cards[j].name, 36) + (icon(j) ? " " + icon(j) : "")), pos))}</div>`;
-    document.getElementById("card").onclick = () => { flipped = !flipped; document.getElementById("card").classList.toggle("flipped", flipped); };
+    document.getElementById("card").onclick = e => { if (e.target.closest(".lesson-image-retry")) return; flipped = !flipped; document.getElementById("card").classList.toggle("flipped", flipped); };
     const move = p => { pos = p; flipped = false; draw(); };
     on("fk", () => { mark[k] = "know"; move(pos + 1); });
     on("fn", () => { mark[k] = "learn"; move(pos + 1); });
