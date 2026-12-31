@@ -85,10 +85,24 @@ function readHash() {
       return;
     }
     const hit = hits[Math.min(k, hits.length - 1)];
-    if (hit) { mode = ""; secIdx = hit.si; act = key; START_Q = hit.qi; PRINTED_PAGE = pg; }
+    if (hit) { mode = ""; secIdx = hit.si; act = key; START_Q = hit.qi; PRINTED_PAGE = pg; return; }
+  }
+  // Older section/activity links use a one-based card (Health and Maths use this
+  // convention too). Printed-page links above keep their zero-based c or k.
+  if (!mode && h.has("s") && ["learn", "words", "book", "wb"].includes(act)) {
+    const c = parseInt(h.get("c"), 10);
+    if (c > 0) START_Q = c - 1;
   }
 }
-let START_Q = null;   // exercise to open first (from a printed-page link)
+let START_Q = null;   // card or exercise to open first, from either link format
+function takeStart(n) {
+  const i = Math.max(0, Math.min(START_Q === null ? 0 : START_Q, n - 1));
+  START_Q = null;
+  return i;
+}
+function writeCardHash(i) {
+  history.replaceState(null, "", `#s=${secIdx}&a=${act}${i ? `&c=${i + 1}` : ""}`);
+}
 window.addEventListener("hashchange", () => { if (DATA && !window.TEST_RUNNING) { readHash(); renderTabs(); go(); } });
 function writeHash() { history.replaceState(null, "", mode ? `#m=${mode}` : `#s=${secIdx}&a=${act}`); }
 
@@ -183,6 +197,7 @@ function learnPage(i) {
       return printedControls(book, page);
     }
   }
+  writeCardHash(i);
   return "";
 }
 function goStep(k) {
@@ -381,8 +396,7 @@ const on = (id, f) => { const el = document.getElementById(id); if (el) el.oncli
 // =============== LEARN (teaching cards: blue) ===============
 function Learn(sec) {
   const cards = sec.learn;
-  let i = START_Q !== null && START_Q < cards.length ? START_Q : 0;
-  START_Q = null;
+  let i = takeStart(cards.length);
   function draw() {
     const c = cards[i];
     view().innerHTML = `<div class="panel">${header(sec, U("📘 Learn", "เรียนรู้"))}${learnPage(i)}${withSide(`
@@ -408,10 +422,11 @@ function Learn(sec) {
 
 // =============== WORD CARDS (picture, word, Thai, meaning, example, listen) ===============
 function Words(sec) {
-  let i = 0;
   const ws = sec.words;
+  let i = takeStart(ws.length);
   function draw() {
     const w = ws[i];
+    writeCardHash(i);
     view().innerHTML = `<div class="panel">${header(sec, U("🖼️ Word Cards", "บัตรคำศัพท์"))}${withSide(`
       <div class="word-card">
         <div class="wpic">${w.img ? cardGallery(w, w.imageAlt || w.w) : `<div class="wemoji">${w.emoji || "📝"}</div>`}</div>
@@ -437,8 +452,7 @@ function Words(sec) {
 function Exercises(sec, which) {
   const qs = sec[which];
   const isWB = which === "wb";
-  let i = START_Q !== null && START_Q < qs.length ? START_Q : 0, hint = false, shown = 0, ans = false, picked = -1;
-  START_Q = null;
+  let i = takeStart(qs.length), hint = false, shown = 0, ans = false, picked = -1;
   const title = isWB ? U("📒 Workbook", "แบบฝึกหัด") : U("📖 Student Book", "หนังสือเรียน");
   function draw() {
     const q = qs[i];
@@ -454,7 +468,8 @@ function Exercises(sec, which) {
       ${picked >= 0 ? `<div class="feedback ${picked === q.right ? "good" : "bad"}">${picked === q.right ? U("✅ Correct!", "ถูกต้อง") : U("❌ Not quite. Look at the green one.", "ยังไม่ถูก ดูคำตอบสีเขียว")}</div>` : ""}` : "";
     {   // a stable link for this printed page
       const all = []; DATA.sections.forEach(x => (x[which] || []).forEach(y => { if (+y.page === +q.page) all.push(y); }));
-      history.replaceState(null, "", `#b=${isWB ? "wb" : "sb"}&p=${q.page}&k=${Math.max(0, all.indexOf(q))}`); }
+      if (Number.isInteger(Number(q.page)) && all.includes(q)) history.replaceState(null, "", `#b=${isWB ? "wb" : "sb"}&p=${q.page}&k=${all.indexOf(q)}`);
+      else writeCardHash(i); }
     view().innerHTML = `<div class="panel">${header(sec, title)}${printedControls(isWB ? "wb" : "sb", Number(q.page))}${withSide(`
       <div class="q-card">
         <div class="q-head"><span>${tb(q.ex)}</span><span class="badge">${isWB ? "📒 Workbook" : "📖 Book"} p.${q.page}</span></div>
