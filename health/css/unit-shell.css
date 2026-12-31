@@ -119,3 +119,6 @@ html[data-subject="health"] .unit-wrap .health-extra-frame .lesson-image-retry {
 }
 html[data-subject="health"] .unit-wrap .health-extra-frame .lesson-image-status { font-size: 12px; padding: 6px; }
 html[data-subject="health"] .unit-wrap .health-flash-picture { width: min(70%,170px); margin: 0 auto; }
+
+/* Keep book-reference pictures visible on a short first viewport. */
+html[data-subject="health"] .unit-wrap .q-card .lesson-image-frame { max-height:clamp(180px,calc(100svh - var(--lesson-topbar) - var(--lesson-bookbar) - 235px),360px); }
