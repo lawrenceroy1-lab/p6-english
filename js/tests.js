@@ -78,7 +78,7 @@ async function Practice() {
     view().innerHTML = `<div class="panel">${unitHead("✏️ Practice", `Question ${i + 1} of ${round.length}`)}
       <div class="progress"><div style="width:${(picks.filter(x => x !== undefined).length / round.length) * 100}%"></div></div>${withSide(`
       <div class="q-card"><div class="q-head"><span>Question ${i + 1}</span><span class="badge">📖 ${esc(q.src)}</span></div>
-      <div class="q-body"><div class="q-text">${q.q}</div>${fig(q.fig)}
+      <div class="q-body"><div class="q-text">${q.q}</div>${fig(q.fig)}${q.img ? cardGallery(q, q.imageAlt || "", "limg") : ""}
         ${useType ? TypedQ.box(q) : `<div class="popts">${q.opts.map((o, k) => `<button class="popt" data-k="${k}"><b class="let">${LETTERS[k]}</b><span>${esc(o.o)}</span></button>`).join("")}</div>`}
         <div id="pfb"></div></div></div>
       <div class="btnrow"><button class="bigbtn grey" id="pBack" ${i === 0 ? "disabled" : ""}>${U("⬅ Back", "ย้อนกลับ")}</button></div>`,
@@ -91,6 +91,7 @@ async function Practice() {
     });
     document.getElementById("pBack").onclick = () => { i--; ask(); };
     onJump(j => { i = j; ask(); });
+    if (q.img) revealActiveCard(); // reveal only newly accessible bank illustrations
     if (picks[i] !== undefined && !q.again) choose(picks[i], true);   // already answered: show it again; "Try it again" lets them answer once more (first answer still counts)
   }
 
@@ -157,6 +158,7 @@ async function UnitTest() {
   const n = Math.min(TEST_N, bank.length);
   const bestKey = `testBest_${UNIT_ID}`;
   let qs = [], answers = [], flags = [], i = 0, t0 = 0, timer = null, finished = false;
+  let lastPictureIndex = -1;
   const guard = e => { e.preventDefault(); e.returnValue = ""; };
   // A link to another page (Games, Leaderboard...) while the test is open: our own kind question, never the browser's "Leave site?" box (25 Dec 2026)
   const linkGuard = e => {
@@ -213,7 +215,7 @@ async function UnitTest() {
       <div class="navgrid" role="navigation" aria-label="Jump to a question">${qs.map((_, k) => `<button class="${k === i ? "cur" : ""} ${given(answers[k]) ? "done" : ""} ${flags[k] ? "flag" : ""}" data-k="${k}" aria-label="Question ${k + 1}${given(answers[k]) ? ", answered" : ""}${flags[k] ? ", flagged" : ""}">${k + 1}</button>`).join("")}</div>
       <p class="small tside-key">Blue = answered · 🚩 = check later. Tap a number to go back.</p></aside><div class="tmain">
       <div class="q-card"><div class="q-head"><span>Question ${i + 1}</span></div>
-      <div class="q-body"><div class="q-text">${q.q}</div>${fig(q.fig)}
+      <div class="q-body"><div class="q-text">${q.q}</div>${fig(q.fig)}${q.img ? cardGallery(q, q.imageAlt || "", "limg") : ""}
         ${q.typed ? TypedQ.testBox(answers[i]) : `<div class="popts">${q.opts.map((o, k) => `<button class="popt ${answers[i] === k ? "picked" : ""}" data-k="${k}"><b class="let">${LETTERS[k]}</b><span>${esc(o.o)}</span></button>`).join("")}</div>`}
       </div></div>
       <div class="btnrow"><button class="bigbtn grey tflag ${flags[i] ? "on" : ""}" id="tFlag">${flags[i] ? "🚩 Flagged to check" : "🏳️ Flag to check later"}</button></div>
@@ -236,6 +238,8 @@ async function UnitTest() {
     on("tNext", () => { i++; draw(); });
     on("tSubmit", () => submit(false));
     on("tFlag", () => { flags[i] = !flags[i]; draw(); });
+    if (q.img && lastPictureIndex !== i) revealActiveCard(); // picture only, never alter test progress
+    lastPictureIndex = i;
   }
 
   function submit(timeUp) {
@@ -269,7 +273,7 @@ async function UnitTest() {
         const ok = isRight(q, a_);
         const right = q.opts.find(o => o.ok).o;
         return `<div class="review ${ok ? "good" : "bad"}">
-          <div class="rq"><b>${k + 1}.</b> ${q.q} <span class="badge">📖 ${esc(q.src)}</span></div>${fig(q.fig, "small")}
+          <div class="rq"><b>${k + 1}.</b> ${q.q} <span class="badge">📖 ${esc(q.src)}</span></div>${fig(q.fig, "small")}${q.img ? cardGallery(q, q.imageAlt || "", "limg") : ""}
           <div>${mine && mine.typed ? "✍️ " : ""}Your answer: <b>${mine ? esc(mine.o) : "(no answer)"}</b> ${ok ? "✅" : "❌"}</div>
           ${ok ? "" : `<div>Right answer: <b><u>${esc(right)}</u></b></div>`}
           <div class="why">💡 ${q.why}</div></div>`;
