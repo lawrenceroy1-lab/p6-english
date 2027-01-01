@@ -528,6 +528,7 @@ function Exercises(sec, which) {
           ${q.inst ? `<div class="q-inst">${tb(q.inst)}</div>` : ""}
           ${q.pic ? `<div class="q-pic">${q.pic}</div>` : ""}
           ${q.img ? cardGallery(q, q.imageAlt || "", "limg") : ""}
+          ${Array.isArray(q.imageChoices) ? `<ol type="a" class="image-choice-list" aria-label="${esc(U("Sentence choices", "ตัวเลือกประโยค"))}">${q.imageChoices.map(t => `<li>${tb(t)}</li>`).join("")}</ol>` : ""}
           ${q.box ? `<div class="wordbox"><b class="wb-label">${U("Word box", "กล่องคำ")}</b>${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
           <div class="q-ask"><div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div></div>
           ${choices}
@@ -552,7 +553,7 @@ function Exercises(sec, which) {
     onJump(k => { i = k; reset(); });
     wireNextAct();
   }
-  function reset() { shown = 0; hint = false; ans = false; picked = -1; if (window.DrawPad) DrawPad.clear(); draw(); }
+  function reset() { shown = 0; hint = false; ans = false; picked = -1; if (window.DrawPad) DrawPad.clear(); draw(); if (qs[i]?.img) revealActiveCard(); }
   draw();
 }
 
