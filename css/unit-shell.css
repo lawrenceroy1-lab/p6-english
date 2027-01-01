@@ -200,3 +200,5 @@
 @media(max-width:699px){ .unit-wrap .reference-swipe{display:block;} .unit-wrap .q-card:has(.reference-chart) .q-ask .q-text {font-size:.96em;} }
 .unit-wrap .reference-table th:first-child { width:23%; overflow-wrap:normal; }
 .unit-wrap .q-card:has(svg.timeline) .q-inst { font-size:.95rem; }
+
+.unit-wrap .reference-note { border-left:3px solid #b7cde3; background:#f3f7fc; color:#243c58; padding:8px 10px; margin:8px 0; border-radius:5px; font-size:.85rem; line-height:1.45; }

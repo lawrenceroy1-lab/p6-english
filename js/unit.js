@@ -549,6 +549,7 @@ function Exercises(sec, which) {
           ${q.box ? `<div class="wordbox"><b class="wb-label">${U("Word box", "กล่องคำ")}</b>${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
           <div class="q-ask"><div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div></div>
           ${referenceChart(q)}
+          ${q.referenceNote ? `<div class="reference-note">${tb(q.referenceNote)}</div>` : ""}
           ${choices}
           ${cls ? `<div class="class-box">🎧 ${tb(q.classNote || "Do this in class with the audio and T. Roy.")}</div>` : ""}
           ${hint && q.hint ? `<div class="hint-box">💡 ${tb(q.hint)}</div>` : ""}
