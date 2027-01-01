@@ -103,3 +103,12 @@
   .unit-wrap .q-body:has(.picture-gallery) .q-ask { padding: 8px 12px; }
   .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg { max-height: min(30vh, 270px); }
 }
+
+/* Keep vocabulary text readable between the two navigation rails on a small laptop. */
+@media (min-width:900px) and (max-width:1199px) {
+  .unit-wrap .word-card { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); gap: 12px; align-items: start; }
+  .unit-wrap .word-card .wpic { align-self: center; }
+  .unit-wrap .word-card .wex { flex-wrap: wrap; }
+  .unit-wrap .word-card .wex > span:last-child { flex-basis: 100%; }
+  .unit-wrap .word-card .wtext { overflow-wrap: break-word; }
+}
