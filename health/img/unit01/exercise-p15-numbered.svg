@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-label="Female reproductive organs">
+<title>Numbered organs, reference diagram</title><rect width="1200" height="800" rx="28" fill="#fff"/>
+<rect x="28" y="25" width="1144" height="105" rx="22" fill="#e8f2f4"/>
+<g font-family="Arial,Helvetica,sans-serif" fill="#152d40"><text x="60" y="75" font-size="48" font-weight="700">Identify the numbered organs</text><text x="62" y="112" font-size="28">Simplified front view • not to scale</text></g>
+
+<path d="M565 547 C555 605 551 659 559 721 Q600 735 641 721 C649 659 645 605 635 547 Z" fill="#f6c7b1" stroke="#9e5a66" stroke-width="5"/>
+<path d="M449 320 C478 238 722 238 751 320 C747 421 684 470 633 538 Q637 562 600 567 Q563 562 567 538 C516 470 453 421 449 320Z" fill="#e6a5ad" stroke="#873f55" stroke-width="6"/>
+<path d="M479 329 Q600 290 721 329 Q695 407 626 479 L600 520 L574 479 Q505 407 479 329Z" fill="#fff0db" stroke="#a95366" stroke-width="4"/>
+<path d="M600 505 V556" fill="none" stroke="#9e5a66" stroke-width="8" stroke-linecap="round"/>
+<path d="M474 322 C432 314 414 259 372 248 C326 234 295 271 289 311 M726 322 C768 314 786 259 828 248 C874 234 905 271 911 311" fill="none" stroke="#af596f" stroke-width="24" stroke-linecap="round"/>
+<path d="M474 322 C432 314 414 259 372 248 C326 234 295 271 289 311 M726 322 C768 314 786 259 828 248 C874 234 905 271 911 311" fill="none" stroke="#f8cbd0" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke="#af596f" stroke-linecap="round" stroke-width="7"><path d="M289 311 Q274 331 260 327 M289 311 Q291 334 278 341 M289 311 Q307 328 301 345 M911 311 Q926 331 940 327 M911 311 Q909 334 922 341 M911 311 Q893 328 899 345"/></g>
+<g fill="#ecc77e" stroke="#946c42" stroke-width="5"><ellipse cx="304" cy="400" rx="59" ry="38" transform="rotate(-17 304 400)"/><ellipse cx="896" cy="400" rx="59" ry="38" transform="rotate(17 896 400)"/></g>
+<g fill="#f8e7b7"><circle cx="285" cy="395" r="9"/><circle cx="318" cy="405" r="12"/><circle cx="882" cy="405" r="12"/><circle cx="915" cy="395" r="9"/></g>
+<path d="M326 198 H384 L372 248" fill="none" stroke="#243b50" stroke-width="4" stroke-linejoin="round"/><circle cx="372" cy="248" r="7" fill="#243b50"/><text x="55" y="208" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="36" font-weight="700" fill="#152d40">1</text><path d="M191 460 H252 L289 402" fill="none" stroke="#243b50" stroke-width="4" stroke-linejoin="round"/><circle cx="289" cy="402" r="7" fill="#243b50"/><text x="55" y="470" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="36" font-weight="700" fill="#152d40">2</text><path d="M1015 500 H812 L678 424" fill="none" stroke="#243b50" stroke-width="4" stroke-linejoin="round"/><circle cx="678" cy="424" r="7" fill="#243b50"/><text x="1142" y="510" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="36" font-weight="700" fill="#152d40">3</text><path d="M1015 667 H749 L635 665" fill="none" stroke="#243b50" stroke-width="4" stroke-linejoin="round"/><circle cx="635" cy="665" r="7" fill="#243b50"/><text x="1142" y="677" text-anchor="end" font-family="Arial,Helvetica,sans-serif" font-size="36" font-weight="700" fill="#152d40">4</text>
+</svg>
