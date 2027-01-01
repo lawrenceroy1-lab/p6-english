@@ -211,3 +211,14 @@
 
 /* Speak's dark tags require light bilingual text for readable contrast. */
 .unit-wrap .speak-card .tag .th { color: #fff; }
+
+@media (max-width: 699px) {
+  .unit-wrap .panel:has(.speak-card) .with-side > .side-main { order: -1; }
+  .unit-wrap .panel:has(.speak-card) .side-main > .hint-box { padding: 8px 10px; margin: 0 0 8px; font-size: .85em; line-height: 1.35; }
+  .unit-wrap .speak-card { padding: 12px; }
+  .unit-wrap .speak-card .speak-line { font-size: 1.15em; line-height: 1.35; margin: 10px 0; }
+  .unit-wrap .speak-card .btnrow .bigbtn { padding: 10px 16px; min-height: 44px; }
+}
+
+/* Keep the sticky unit header opaque when a card is aligned beneath it. */
+html[data-subject="english"] .topbar { background: linear-gradient(180deg, #0c1636, #0a132e) !important; }

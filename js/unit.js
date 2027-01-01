@@ -367,6 +367,25 @@ function revealActiveCard() {
   place(); requestAnimationFrame(place);
 }
 
+
+// Menu clicks can retain a previous scroll position. Align only activity entry screens,
+// not quiz/test responses, so the title and first prompt or Start button are immediately visible.
+function revealGameEntry() {
+  if (mode || !["speak", "spell", "sort", "build", "quiz"].includes(act)) return;
+  const panel = view().querySelector(".panel"), bar = document.querySelector(".topbar");
+  const title = panel?.querySelector(".panel-title");
+  const control = panel?.querySelector({speak:".speak-card", spell:"#spS", sort:"#soS", build:"#bSt", quiz:"#qs"}[act]);
+  if (!panel || !title || !control) return;
+  const place = () => {
+    if (!panel.isConnected || !control.isConnected) return;
+    const top = bar?.getBoundingClientRect().bottom || 0;
+    const t = title.getBoundingClientRect(), r = control.getBoundingClientRect();
+    if (t.top >= top && r.top >= top && r.bottom <= innerHeight + 1) return;
+    window.scrollTo({top: Math.max(0, panel.getBoundingClientRect().top + scrollY - top - 12), behavior:"instant"});
+  };
+  place(); requestAnimationFrame(() => requestAnimationFrame(place));
+}
+
 function go(first) {
   if (cleanup) { cleanup(); cleanup = null; }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
@@ -381,6 +400,7 @@ function go(first) {
        flash: Flash, match: Match, sort: Sort, build: Build, quiz: Quiz, battle: Battle })[act](sec);
   }
   revealActiveCard();
+  revealGameEntry();
 }
 
 // "Next activity" button at the end of an activity (and "Next lesson" at the end of a lesson)
@@ -600,9 +620,9 @@ function Speak(sec) {
       ${backNext(i, items.length, ["sp", "sn"])}`,
       sideList(U("🗣️ All sentences", "ทุกประโยค"), items.map(x => (x.t === "model" ? "🔊 " : "🙋 ") + short(x.t === "model" ? x.s : x.q, 36)), i))}</div>`;
     on("exb", () => { ex = !ex; draw(); });
-    on("sp", () => { i--; ex = false; draw(); });
-    on("sn", () => { i++; ex = false; draw(); });
-    onJump(k => { i = k; ex = false; draw(); });
+    on("sp", () => { i--; ex = false; draw(); revealGameEntry(); });
+    on("sn", () => { i++; ex = false; draw(); revealGameEntry(); });
+    onJump(k => { i = k; ex = false; draw(); revealGameEntry(); });
     wireNextAct();
   }
   draw();
