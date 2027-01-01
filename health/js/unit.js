@@ -43,11 +43,15 @@ function lessonHero(src,alt,cls) {
 }
 // Supplementary tiles keep their full-size link only while the image is readable.
 // The retry button is a sibling of that link, never nested inside it.
-function lessonExtra(src,alt,cls,linked) {
+function lessonExtra(src,alt,cls,linked,detail) {
   const [w,h,fast] = LESSON_IMAGE_META[src] || [1200,900];
   const display = fast || src;
+  const r = detail?.rect;
+  const hasDetail = linked && Array.isArray(r) && r.length === 4 && r.every(Number.isFinite) && r[0]>=0 && r[1]>=0 && r[2]>0 && r[3]>0 && r[0]+r[2]<=w && r[1]+r[3]<=h;
+  const viewStyle = hasDetail ? `--extra-ratio:${r[2]} / ${r[3]};--detail-width:${100*w/r[2]}%;--detail-height:${100*h/r[3]}%;--detail-left:${-100*r[0]/r[2]}%;--detail-top:${-100*r[1]/r[3]}%` : `--extra-ratio:${w} / ${h}`;
+  const viewLabel = hasDetail ? `<span class="health-detail-caption">${esc(detail.label || alt || "")}</span>` : "";
   const picture = `<img class="${esc(cls || "wimg")} managed-health-image" src="${esc(display)}" width="${w}" height="${h}" alt="${esc(alt || "")}" loading="lazy" fetchpriority="low" decoding="async" data-full-src="${esc(src)}" data-display-src="${esc(display)}" data-retries="0">`;
-  return `<div class="health-extra-frame ${linked ? "health-gallery-tile" : "health-flash-picture"}" data-state="loading" style="--extra-ratio:${w} / ${h}">${linked ? `<a class="health-extra-picture" href="${esc(src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${picture}</a>` : `<div class="health-extra-picture">${picture}</div>`}<span class="lesson-image-status" role="status">${U("Loading picture…", "กำลังโหลดภาพ…")}</span><button type="button" class="lesson-image-retry" hidden>${U("Retry picture", "ลองโหลดภาพอีกครั้ง")}</button></div>`;
+  return `<div class="health-extra-frame ${linked ? "health-gallery-tile" : "health-flash-picture"}" data-state="loading" ${hasDetail ? "data-detail-view" : ""} style="${viewStyle}">${viewLabel}${linked ? `<a class="health-extra-picture" href="${esc(src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${picture}</a>` : `<div class="health-extra-picture">${picture}</div>`}<span class="lesson-image-status" role="status">${U("Loading picture…", "กำลังโหลดภาพ…")}</span><button type="button" class="lesson-image-retry" hidden>${U("Retry picture", "ลองโหลดภาพอีกครั้ง")}</button></div>`;
 }
 function imageState(el,state) {
   const frame = el.closest(".lesson-image-frame,.health-extra-frame");
@@ -126,11 +130,11 @@ function revealLessonEntry(first) {
 // only genuine extra image references, if supplied, appear as small tiles.
 function cardGallery(item, alt, cls) {
   const images = [item.img, ...(Array.isArray(item.gallery) ? item.gallery : []), ...(Array.isArray(item.imageVariants) ? item.imageVariants : [])]
-    .filter(Boolean).map(x => typeof x === "string" ? {src:x, alt} : {src:x.src || x.img, alt:x.alt || alt}).filter(x => x.src);
-  const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src) === i);
+    .filter(Boolean).map(x => typeof x === "string" ? {src:x, alt} : {src:x.src || x.img, alt:x.alt || alt, detail:x.detail}).filter(x => x.src);
+  const unique = images.filter((x,i) => images.findIndex(y => y.src === x.src && JSON.stringify(y.detail?.rect || null) === JSON.stringify(x.detail?.rect || null)) === i);
   if (!unique.length) return "";
   const [hero,...tiles] = unique;
-  return `<figure class="picture-gallery">${lessonHero(hero.src,hero.alt,cls)}${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.sourceRedraw ? `<figcaption class="picture-zoom-note">${U("Redrawn from the textbook, p."+item.sourcePage,"วาดใหม่จากหนังสือ หน้า "+item.sourcePage)}</figcaption>` : ""}${item.sourceBookPicture ? `<figcaption class="picture-zoom-note">${U("Textbook picture, p."+item.sourcePage,"ภาพจากหนังสือ หน้า "+item.sourcePage)} · Aksorn</figcaption>` : ""}${item.pictureSafety ? `<figcaption class="picture-zoom-note">${U("Observe with your PE teacher. Do not attempt alone.","สังเกตกับครูพละ ไม่ควรฝึกคนเดียว")}</figcaption>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => lessonExtra(t.src, t.alt, "gallery-thumb", true)).join("")}</div>` : ""}</figure>`;
+  return `<figure class="picture-gallery">${lessonHero(hero.src,hero.alt,cls)}${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.sourceRedraw ? `<figcaption class="picture-zoom-note">${U("Redrawn from the textbook, p."+item.sourcePage,"วาดใหม่จากหนังสือ หน้า "+item.sourcePage)}</figcaption>` : ""}${item.sourceBookPicture ? `<figcaption class="picture-zoom-note">${U("Textbook picture, p."+item.sourcePage,"ภาพจากหนังสือ หน้า "+item.sourcePage)} · Aksorn</figcaption>` : ""}${item.pictureSafety ? `<figcaption class="picture-zoom-note">${U("Observe with your PE teacher. Do not attempt alone.","สังเกตกับครูพละ ไม่ควรฝึกคนเดียว")}</figcaption>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => lessonExtra(t.src, t.alt, "gallery-thumb", true, t.detail)).join("")}</div>` : ""}</figure>`;
 }
 
 // ---------- Load ----------
