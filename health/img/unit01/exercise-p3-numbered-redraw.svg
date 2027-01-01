@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">
+<defs><linearGradient id="skin" x1="0" x2="1"><stop stop-color="#ffdbc1"/><stop offset="1" stop-color="#edb39b"/></linearGradient><radialGradient id="lung"><stop stop-color="#ffe0db"/><stop offset=".7" stop-color="#e98787"/><stop offset="1" stop-color="#b94255"/></radialGradient><linearGradient id="heart" x2="1" y2=".8"><stop stop-color="#b11c36"/><stop offset=".5" stop-color="#f56a78"/><stop offset="1" stop-color="#8f2436"/></linearGradient><linearGradient id="liver" x2="1" y2="1"><stop stop-color="#803626"/><stop offset=".5" stop-color="#ba5c45"/><stop offset="1" stop-color="#773524"/></linearGradient><radialGradient id="stomach"><stop stop-color="#ffe0cb"/><stop offset="1" stop-color="#d78570"/></radialGradient><linearGradient id="gut"><stop stop-color="#f6b7a3"/><stop offset=".55" stop-color="#d47f70"/><stop offset="1" stop-color="#ad574e"/></linearGradient></defs>
+<rect width="960" height="720" rx="22" fill="#faf7f1"/>
+<g stroke="#7e5953" stroke-width="3.2" stroke-linejoin="round">
+<path d="M430 25h100v38q4 25 50 36c95 13 137 85 150 177l-81 18-30-86-3 196q0 73 24 144 10 42 0 143H321q-8-67 9-143 21-82 20-144l-7-194-26 90-86-17C251 178 292 114 383 99q45-9 47-36Z" fill="url(#skin)"/>
+<path d="M454 28v77q0 32-47 52M505 31v72q0 39 49 52" fill="none" stroke="#4b719c" stroke-width="18" stroke-linecap="round"/>
+<path d="M459 28v102q0 25-49 49M493 28v102q0 31 61 50" fill="none" stroke="#f2bba3" stroke-width="12"/>
+<path d="M458 120c-24-41-64-26-91 3-47 50-67 123-61 196q0 47 18 70c47-9 103-35 136-58 9-62 5-143-2-211Z" fill="url(#lung)"/>
+<path d="M494 119c27-43 67-22 99 8 39 45 65 120 64 194q-2 49-20 74c-48-12-101-35-134-56l-12-61q32-5 37-29c3-26-16-41-36-44Z" fill="url(#lung)"/>
+<g fill="none" stroke="#ad5664" stroke-width="3" opacity=".66"><path d="M454 177q-50 9-87 57m48-25-37-3m20 21-8 45m62-28q-66 27-104 103m49-43-48 5"/><path d="M513 184q43 8 75 38m-44-17 26-12m-15 20 13 45m-55-8q62 27 103 101m-38-31 39 4"/></g>
+<path d="M474 195q7-21 28-34l9-40 21 4-1 36q17 13 28 42" stroke="#a52e42" fill="none" stroke-width="12"/>
+<path d="M473 210q24-29 50-8 10 10 12 23 32-1 37 30 4 34-35 73-30 27-52 29-31-25-37-69-4-48 25-78Z" fill="url(#heart)"/>
+<path d="M518 219q-20 49-9 108m-3-66 34 19m-26-48 25 12" fill="none" stroke="#922c41" stroke-width="3"/>
+<path d="M341 374q76-13 133-23 47-2 87 12-18 30-74 50l-35 41q-43 38-104 23-20-45-7-103Z" fill="url(#liver)"/>
+<path d="M550 373q63-7 71 44 10 51-52 77-41 16-74-13-31-24-20-46 12-18 46-11 22 5 29-51Z" fill="url(#stomach)"/>
+<path d="M481 462q-10 12-5 38 16 2 26-11l-7-22Z" fill="#6b994d"/>
+<path d="M420 475c-40 0-50 18-47 46l1 80q-1 47 44 55 27 4 41-7 8 19 30 27l13 18 10-49q47 5 79-19 21-15 21-46l-1-72q0-27-31-38" fill="none" stroke="#8e4e49" stroke-linecap="round" stroke-width="39"/>
+<path d="M420 475c-40 0-50 18-47 46l1 80q-1 47 44 55 27 4 41-7 8 19 30 27l13 18 10-49q47 5 79-19 21-15 21-46l-1-72q0-27-31-38" fill="none" stroke="url(#gut)" stroke-linecap="round" stroke-width="31"/>
+<g stroke="#884f43" stroke-width="3"><path d="M369 505l18 8m-19 17 18 5m-18 20 20 4m-18 23 17 4m-13 24 18-4m7 25 5-17m22 18 1-16m161-12 19 3m-17-24 19-3m-18-19 20-4m-18-19 18-4m-19-21 18-6m-32-15 6-14"/></g>
+<path d="M411 505q44-22 88 7 35 17 70-6 28-11 25 17-6 34-56 26-42-21-78-10-25 12 8 26 41 13 78 0 44-11 37 19-14 38-59 26-37-16-66 0-18 9 2 24 29 15 74-5" fill="none" stroke="#a96354" stroke-width="29" stroke-linecap="round"/>
+<path d="M411 505q44-22 88 7 35 17 70-6 28-11 25 17-6 34-56 26-42-21-78-10-25 12 8 26 41 13 78 0 44-11 37 19-14 38-59 26-37-16-66 0-18 9 2 24 29 15 74-5" fill="none" stroke="#f3a98d" stroke-width="22" stroke-linecap="round"/>
+</g>
+<g fill="none" stroke="#29434b" stroke-width="2.5"><path d="M580 211H855"/><path d="M526 270H855"/><path d="M365 422H100"/><path d="M375 572H100"/><path d="M585 432H860"/><path d="M552 581H860"/></g><g fill="#29434b"><circle cx="580" cy="211" r="5"/><circle cx="526" cy="270" r="5"/><circle cx="365" cy="422" r="5"/><circle cx="375" cy="572" r="5"/><circle cx="585" cy="432" r="5"/><circle cx="552" cy="581" r="5"/></g>
+<g font-family="Arial,sans-serif" font-size="30" font-weight="600" fill="#29434b"><text x="100" y="411">Liver</text><text x="100" y="561">Colon</text><text x="860" y="421" text-anchor="end">Stomach</text><text x="860" y="570" text-anchor="end">Small intestine</text></g>
+<g fill="#127c86"><circle cx="855" cy="211" r="24"/><circle cx="855" cy="270" r="24"/></g><g fill="white" font-size="34" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><text x="855" y="223">1</text><text x="855" y="282">2</text></g></svg>
