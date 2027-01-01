@@ -137,3 +137,9 @@
   .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg[src$="p2-251-safety-equipment-a-d.svg"] { max-height: min(36vh, 320px); }
   .unit-wrap .q-body:has(.q-inst) .picture-gallery img.limg[src$="p2-251-safety-equipment-a-d.svg"] { max-height: min(32vh, 250px); }
 }
+
+/* Review p91 six printed-time reference scenes: larger panels, full primary visual at first view. */
+@media (min-width:900px) and (max-height:820px) {
+  .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg[src$="p2-277-milkshake-six-source-scenes.webp"] { max-height: min(41vh, 320px); }
+  .unit-wrap .q-body:has(.q-inst) .picture-gallery img.limg[src$="p2-277-milkshake-six-source-scenes.webp"] { max-height: min(36vh, 280px); }
+}
