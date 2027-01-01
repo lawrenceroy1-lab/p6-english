@@ -30,7 +30,7 @@
 <main class="r-home">
   <div class="r-sec"><h2 id="all-units">All units<span class="th" lang="th">ทุกหน่วยการเรียนรู้</span></h2></div>
   <div class="r-grid" id="units" tabindex="-1"></div>
-  <div class="r-sec"><h2>Practical activities<span class="th" lang="th">กิจกรรมลงมือทำ</span></h2></div><div class="r-grid"><a class="r-card" style="--c:#287d78" href="practical.html"><div class="r-pic"><img src="img/projects/clay-elephant.webp" alt="" width="300" height="200" loading="lazy" decoding="async"></div><h2>Learn by doing<span class="th" lang="th">เรียนรู้ด้วยการลงมือทำ</span></h2><div class="r-ctas"><span class="r-pill">Open activities<span class="th" lang="th">เปิดกิจกรรม</span></span></div></a></div>
+  <div class="r-sec"><h2>Practical activities<span class="th" lang="th">กิจกรรมลงมือทำ</span></h2></div><div class="r-grid"><a class="r-card" style="--c:#287d78" href="practical.html"><div class="r-pic"><img src="img/projects/clay-elephant.webp" alt="" width="1000" height="667" loading="lazy" decoding="async"></div><h2>Learn by doing<span class="th" lang="th">เรียนรู้ด้วยการลงมือทำ</span></h2><div class="r-ctas"><span class="r-pill">Open activities<span class="th" lang="th">เปิดกิจกรรม</span></span></div></a></div>
   <!--ARCADE-HOME-->
   <div class="r-sec"><h2 id="arcade">Game Arcade<span class="th" lang="th">เกมสะสมคะแนน</span></h2></div>
   <div class="r-grid">
@@ -68,11 +68,11 @@
 <script>
   // Pictures and short lines for each unit (the unit list itself is in js/config.js).
   const LOOK = {
-    "05": { pic: "u5-welcome", line: "Talk about the sports you love." },
-    "06": { pic: "u6-welcome", line: "Explore lost treasures." },
-    "07": { pic: "u7-welcome", line: "See how chocolate is made." },
-    "08": { pic: "u8-welcome", line: "Plan your next trip." },
-    "review": { pic: "rv-review", line: "Review and practise speaking." },
+    "05": { pic: "img/unit05/night-u5-flip.webp", w: 498, h: 498, line: "Talk about the sports you love." },
+    "06": { pic: "img/learn/night-u6-welcome.webp", w: 760, h: 760, line: "Explore lost treasures." },
+    "07": { pic: "img/learn/night-u7-welcome.webp", w: 498, h: 498, line: "See how chocolate is made." },
+    "08": { pic: "img/learn/night-u8-welcome.webp", w: 492, h: 492, line: "Plan your next trip." },
+    "review": { pic: "img/learn/night-review-topics.webp", w: 720, h: 724, line: "Review and practise speaking." },
     "verbs":  { emoji: "📚", line: "Practise irregular verbs." }
   };
 
@@ -85,7 +85,7 @@
     return `
     <article class="r-card ${u.ready ? "" : "soon"}">
       ${look.pic
-        ? `<a class="r-pic" href="unit.html?u=${u.id}" tabindex="-1" aria-hidden="true"><img src="img/learn/${look.pic}.jpg" alt="" width="800" height="450" loading="lazy" decoding="async"></a>`
+        ? `<a class="r-pic" href="unit.html?u=${u.id}" tabindex="-1" aria-hidden="true"><img src="${look.pic}" alt="" width="${look.w}" height="${look.h}" loading="eager" decoding="async"></a>`
         : `<div class="r-icon" aria-hidden="true">${look.emoji || u.icon}</div>`}
       <p class="r-num">${isUnit ? "Unit " + Number(u.id) : "Extra"}</p>
       <h2>${esc(u.title)}</h2>

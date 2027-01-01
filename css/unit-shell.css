@@ -161,3 +161,15 @@
 @media (min-width:700px) and (max-width:899px) {
   .unit-wrap .panel:has(.quiz-picture) .quiz-picture .picture-gallery img.limg { max-height: min(24vh, 220px); }
 }
+
+/* Picture Match: explicit image box prevents intrinsic width/height attributes from making 800px-tall tiles. */
+.unit-wrap .match-grid:has(.match-picture) { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.unit-wrap .match-grid:has(.match-picture) .tile { height: 110px; min-height: 0; padding: 5px; }
+.unit-wrap .match-grid .tile img.match-picture { width: min(100%,110px); height: 92px; max-height: 92px; object-fit: contain; }
+@media(max-width:699px) {
+  .unit-wrap .match-grid:has(.match-picture) { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .unit-wrap .match-grid:has(.match-picture) .tile { height: 88px; padding: 4px; font-size: .82em; }
+  .unit-wrap .match-grid .tile img.match-picture { width: min(100%,94px); height: 76px; max-height: 76px; }
+}
+/* Flashcards use a fixed image viewport; intrinsic bitmap dimensions never stretch the card. */
+.unit-wrap .flash .face img.fimg { width: min(170px,70%); height: 170px; max-height: 26vh; object-fit: contain; }

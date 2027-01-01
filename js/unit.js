@@ -347,7 +347,7 @@ function actList() { return ACTS.filter(a => a.has(DATA.sections[secIdx])); }
 // The old offset belonged to a sidebar tool button, not the content.
 function revealActiveCard() {
   const main = view(), bar = document.querySelector(".topbar");
-  const card = main.querySelector(".learn-card, .word-card, .q-card, .flash-area") || main.querySelector(".panel:has(.quiz-picture)");
+  const card = main.querySelector(".learn-card, .word-card, .q-card, .flash-area") || main.querySelector(".panel:has(.quiz-picture), .panel:has(.match-grid)");
   if (!card || !card.querySelector(".lesson-picture")) return;
   const place = () => {
     if (!card.isConnected) return;
@@ -709,6 +709,7 @@ function Match(sec) {
       <div class="timer" id="mt">0.0 s</div>
       <p class="tapnote">${U("Tap two cards that go together. A wrong match adds 1 second.", "แตะ 2 ใบที่เข้าคู่กัน ถ้าผิดจะบวกเวลา 1 วินาที")}</p>
       <div class="match-grid">${tiles.map((t, i) => `<button class="tile" data-i="${i}">${t.s.replace(/<img\s+src="([^"]+)"\s+alt="([^"]*)"[^>]*>/g, (_,src,alt) => img(src, alt, "match-picture"))}</button>`).join("")}</div></div>`;
+    if (view().querySelector(".match-picture")) revealActiveCard(); // show all picture-match tiles promptly
     const mt = document.getElementById("mt");
     timer = setInterval(() => { mt.textContent = (((Date.now() - t0) / 1000) + penalty).toFixed(1) + " s"; }, 100);
     view().querySelectorAll(".tile").forEach(b => b.onclick = () => {
