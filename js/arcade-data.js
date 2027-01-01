@@ -4,9 +4,15 @@
   const plain = h => AnswerCheck.plain(h);
   const uniq = (list, key) => { const seen = new Set(); return list.filter(x => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; }); };
   const altsOf = a => { const p = plain(a); return /^[a-z' -]+(\/[a-z' -]+)+$/i.test(p) ? p.split("/").map(s => s.trim()) : []; };
-  const item = (q, options, why) => ({
+  // Optional original clue image: same question key and options, no answer text in visual metadata.
+  const visual = q => {
+    if (!q || typeof q.img !== "string" || !/^img\/[a-z0-9_./-]+\.(?:webp|png|jpe?g|svg)$/i.test(q.img) || q.img.includes("..")) return "";
+    const [w,h] = (typeof EN_PICTURE_SIZES !== "undefined" && EN_PICTURE_SIZES[q.img]) || [1200,800];
+    return `<figure class="ar-fig english-arcade-clue"><img src="${esc(q.img)}" alt="${esc(q.imageAlt || "Question illustration")}" width="${w}" height="${h}" loading="eager" fetchpriority="high" decoding="async">${q.aiIllustration ? `<figcaption>${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}</figure>`;
+  };
+  const item = (q, options, why, source) => ({
     q: tb(q), opts: options.map(o => tb(o, esc(o))), a: options[0], aShow: tb(options[0], esc(options[0])),
-    alts: altsOf(options[0]), why: why ? tb(why) : "", typeable: AnswerCheck.typeable(q, options[0])
+    alts: altsOf(options[0]), why: why ? tb(why) : "", typeable: AnswerCheck.typeable(q, options[0]), fig: visual(source)
   });
   async function load(uid) {
     await loadThai(uid);
@@ -15,10 +21,10 @@
       fetch(`content/unit${uid}.json`, { cache: "no-cache" }).then(r => r.json())
     ]);
     const items = [], pairs = [];
-    (bank.questions || []).forEach(q => items.push(item(q.q, q.options, q.why)));
+    (bank.questions || []).forEach(q => items.push(item(q.q, q.options, q.why, q)));
     const words = [], flashes = [];
     (unit.sections || []).forEach(s => {
-      (s.quiz || []).forEach(q => items.push(item(q.q, q.options)));
+      (s.quiz || []).forEach(q => items.push(item(q.q, q.options, undefined, q)));
       (s.match || []).forEach(p => pairs.push([tb(p[0], p[0]), tb(p[1], p[1])]));
       (s.words || []).forEach(w => w.def && words.push(w));
       (s.flash || []).forEach(f => { const m = String(f.front).match(/^(.+?)\s*→\s*\?$/), parts = String(f.back).split("·").map(x => x.trim()); if (m && parts.length === 3) flashes.push(parts); });

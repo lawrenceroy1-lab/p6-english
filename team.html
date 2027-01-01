@@ -20,6 +20,8 @@
 <link rel="stylesheet" href="/p6-maths/games/games.css?v=20261225moon">
 <link rel="stylesheet" href="css/winter.css?v=20261225w10">
 <link rel="stylesheet" href="/p6-maths/games/fractions.css?v=20261227frac1">
+<style>.english-arcade-clue{margin:6px auto;max-width:min(100%,340px);text-align:center}.english-arcade-clue img{display:block;margin:auto;width:auto;max-width:100%;height:auto;max-height:min(26vh,220px);object-fit:contain;border-radius:8px}.english-arcade-clue figcaption{font-size:.68rem;line-height:1.2;margin:4px 0;color:inherit}.english-arcade-clue figcaption .th{font-size:.9em}.ar-q:has(.english-arcade-clue) .ar-qtext{margin:4px 0}.ar-q:has(.english-arcade-clue) .ar-opts{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:699px){.tg-q:has(.english-arcade-clue) .ar-qtext{font-size:1.12rem;line-height:1.35}.tg-q:has(.english-arcade-clue) .tg-opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tg-q:has(.english-arcade-clue) .tg-opts .ar-opt{min-height:48px;font-size:.9rem;padding:7px;gap:5px;overflow-wrap:anywhere}.tg-q:has(.english-arcade-clue) .tg-opts .ar-opt b{font-size:.9rem;padding:2px}.tg-q:has(.english-arcade-clue) .english-arcade-clue img{max-height:23vh}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -41,13 +43,29 @@
 <script src="/p6-maths/games/lang.js?v=20261222fp4"></script>
 <script src="/p6-maths/games/fair.js?v=20261229janprize1"></script>
 <script src="/p6-maths/games/answer-check.js?v=20261227qa1"></script>
-<script src="js/arcade-data.js?v=20261217a"></script>
+<script src="js/picture-sizes.js?v=20270102nightwords12"></script>
+<script src="js/arcade-data.js?v=20270102nightclue1"></script>
 <script src="/p6-maths/games/arcade.js?v=20261227qa1"></script>
 <script src="/p6-maths/games/team.js?v=20261227qa1"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   if (typeof renderStudentBar === "function") renderStudentBar();
   TeamGames.start(window.ARCADE_SITE);
+  // A picture-based projector question must appear immediately, not below all team setup controls.
+  const teamView = document.getElementById("tgView");
+  let lastClue = "";
+  new MutationObserver(() => {
+    const clue = teamView.querySelector(".english-arcade-clue img");
+    if (!clue) { lastClue = ""; return; }
+    const card = clue.closest(".tg-q"), key = card?.querySelector(".ar-qtext")?.textContent + "|" + clue.getAttribute("src");
+    if (!card || key === lastClue) return;
+    lastClue = key;
+    requestAnimationFrame(() => {
+      if (!card.isConnected) return;
+      const topbar = document.querySelector(".topbar")?.getBoundingClientRect().height || 0;
+      window.scrollTo({top: Math.max(0, scrollY + card.getBoundingClientRect().top - topbar - 12), behavior: "instant"});
+    });
+  }).observe(teamView, {childList:true, subtree:true});
 });
 </script>
 <script src="/p6-maths/games/fractions.js?v=20261227frac1"></script>
