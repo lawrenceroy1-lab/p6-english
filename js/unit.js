@@ -347,7 +347,7 @@ function actList() { return ACTS.filter(a => a.has(DATA.sections[secIdx])); }
 // The old offset belonged to a sidebar tool button, not the content.
 function revealActiveCard() {
   const main = view(), bar = document.querySelector(".topbar");
-  const card = main.querySelector(".learn-card, .word-card, .q-card, .flash-area");
+  const card = main.querySelector(".learn-card, .word-card, .q-card, .flash-area") || main.querySelector(".panel:has(.quiz-picture)");
   if (!card || !card.querySelector(".lesson-picture")) return;
   const place = () => {
     if (!card.isConnected) return;
@@ -878,8 +878,10 @@ function Quiz(sec) {
       <div class="quiz-top"><span>${i + 1} / ${qs.length}</span><span>⭐ ${points}</span><span id="qt">${LIMIT}</span></div>
       <div class="timebar"><div id="tb" style="width:100%"></div></div>
       <div class="quiz-q">${tb(q.q)}</div>
+      ${q.img ? `<div class="quiz-picture">${cardGallery(q, q.imageAlt || "", "limg")}</div>` : ""}
       <div class="opts">${q.opts.map((o, k) => `<button class="opt c${k}" data-k="${k}"><span class="shape">${SHAPES[k]}</span><span>${esc(o.o)}</span></button>`).join("")}</div>
       <div id="fb"></div></div>`;
+    if (q.img) revealActiveCard(); // image-dependent question starts at the active panel
     const tbar = document.getElementById("tb"), qt = document.getElementById("qt");
     timer = setInterval(() => {
       const el = (Date.now() - t0) / 1000;
@@ -930,9 +932,9 @@ function Quiz(sec) {
 async function Battle(sec, whole) {
   let pool;
   if (whole) {
-    try { pool = (await loadBank()).map(q => ({ q: q.q, a: q.options[0] })); } catch (e) { return noBank(); }
+    try { pool = (await loadBank()).map(q => ({ q: q.q, a: q.options[0], img: q.img, imageAlt: q.imageAlt, aiIllustration: q.aiIllustration })); } catch (e) { return noBank(); }
     sec = { title: "Whole unit", pages: DATA.pages };
-  } else pool = sec.quiz.map(q => ({ q: tb(q.q), a: esc(q.options[0]) }));
+  } else pool = sec.quiz.map(q => ({ q: tb(q.q), a: esc(q.options[0]), img: q.img, imageAlt: q.imageAlt, aiIllustration: q.aiIllustration }));
   const DEFAULT = ["Red Team", "Blue Team", "Yellow Team", "Green Team"];
   let n = 2, names = DEFAULT.slice(), scores, qs, i, revealed;
   function setup() {
@@ -955,10 +957,12 @@ async function Battle(sec, whole) {
     view().innerHTML = `<div class="panel">
       <div class="quiz-top"><span>🏆 Question ${i + 1} / ${qs.length}</span></div>
       <div class="battle-q">${q.q}</div>
+      ${q.img ? `<div class="quiz-picture">${cardGallery(q, q.imageAlt || "", "limg")}</div>` : ""}
       ${revealed ? `<div class="battle-a">✅ ${q.a}</div>` : ""}
       ${board(true)}
       <div class="btnrow">${revealed ? `<button class="bigbtn grey" id="bnone">Nobody got it ➡</button>` : `<button class="bigbtn orange" id="brev">Show answer 👀</button>`}
         <button class="bigbtn dark" id="bend">End battle 🏁</button></div></div>`;
+    if (q.img) revealActiveCard(); // show visual with the active projector question
     const next = () => { i++; revealed = false; i < qs.length ? draw() : end(); };
     on("brev", () => { revealed = true; draw(); });
     on("bnone", next); on("bend", end);
