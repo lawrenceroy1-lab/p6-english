@@ -208,3 +208,6 @@
 @media (min-width: 900px) and (max-width: 1199px) and (max-height: 820px) {
   .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg[src$="p2-397-source-cause-effect-wheel-v2.webp"] { max-height: min(44vh, 340px); }
 }
+
+/* Speak's dark tags require light bilingual text for readable contrast. */
+.unit-wrap .speak-card .tag .th { color: #fff; }

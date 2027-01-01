@@ -133,7 +133,7 @@ function readHash() {
   }
   // Older section/activity links use a one-based card (Health and Maths use this
   // convention too). Printed-page links above keep their zero-based c or k.
-  if (!mode && h.has("s") && ["learn", "words", "book", "wb"].includes(act)) {
+  if (!mode && h.has("s") && ["learn", "words", "book", "wb", "speak", "flash"].includes(act)) {
     const c = parseInt(h.get("c"), 10);
     if (c > 0) START_Q = c - 1;
   }
@@ -580,9 +580,10 @@ function Exercises(sec, which) {
 function Speak(sec) {
   const sp = sec.speak;
   const items = sp.models.map(m => ({ t: "model", s: m })).concat(sp.turns.map(t => ({ t: "turn", ...t })));
-  let i = 0, ex = false;
+  let i = takeStart(items.length), ex = false;
   function draw() {
     const it = items[i];
+    writeCardHash(i);
     const body = it.t === "model"
       ? `<div class="speak-card model"><div class="tag">🔊 ${U("Listen and repeat", "ฟังแล้วพูดตาม")}</div>
            <div class="speak-line">${tb(it.s)}</div>
@@ -666,7 +667,7 @@ function flashCards(sec) {
 }
 function Flash(sec) {
   const cards = flashCards(sec);
-  let order = cards.map((_, k) => k), pos = 0, flipped = false;
+  let order = cards.map((_, k) => k), pos = takeStart(cards.length), flipped = false;
   const mark = {};
   const icon = k => mark[k] === "know" ? "✅" : mark[k] === "learn" ? "🔁" : "";
   const count = m => Object.values(mark).filter(v => v === m).length;
@@ -686,19 +687,31 @@ function Flash(sec) {
       return;
     }
     const k = order[pos], c = cards[k];
+    writeCardHash(k);
     view().innerHTML = `<div class="panel">${header(sec, U("🃏 Flashcards", "บัตรคำ"))}${withSide(`
       <div class="piles"><span>Card ${pos + 1} of ${order.length}</span><span class="pile-know">✅ ${count("know")}</span><span class="pile-learn">🔁 ${count("learn")}</span></div>
-      <div class="flash-area"><div class="flash ${flipped ? "flipped" : ""}" id="card">
-        <div class="face front">${c.front}</div>
-        <div class="face back">${c.back}</div>
+      <div class="flash-area"><div class="flash ${flipped ? "flipped" : ""}" id="card" role="button" tabindex="0" aria-pressed="${flipped}">
+        <div class="face front" aria-hidden="${flipped}">${c.front}</div>
+        <div class="face back" aria-hidden="${!flipped}">${c.back}</div>
       </div></div>
       <p class="tapnote">${U("Tap the card to flip it", "แตะบัตรเพื่อพลิก")} · ${sayBtns(plain(c.say))}</p>
       <div class="btnrow"><button class="bigbtn orange" id="fn">${U("🔁 Still learning", "ยังต้องฝึก")}</button><button class="bigbtn green" id="fk">${U("✅ I know it", "รู้แล้ว")}</button></div>
       <div class="btnrow"><button class="bigbtn grey" id="fp" ${pos === 0 ? "disabled" : ""}>${U("⬅ Back", "ย้อนกลับ")}</button>
         <button class="bigbtn" id="fx">${pos === order.length - 1 ? U("Finish 🏁", "จบ") : U("Next ➡", "ถัดไป")}</button></div>`,
       sideList(U("🃏 All cards", "บัตรทั้งหมด"), order.map(j => short(cards[j].name, 36) + (icon(j) ? " " + icon(j) : "")), pos))}</div>`;
-    document.getElementById("card").onclick = () => { flipped = !flipped; document.getElementById("card").classList.toggle("flipped", flipped); };
-    const move = p => { pos = p; flipped = false; draw(); };
+    const flashCard = document.getElementById("card");
+    const flipCard = () => {
+      flipped = !flipped;
+      flashCard.classList.toggle("flipped", flipped);
+      flashCard.setAttribute("aria-pressed", String(flipped));
+      flashCard.querySelector(".front").setAttribute("aria-hidden", String(flipped));
+      flashCard.querySelector(".back").setAttribute("aria-hidden", String(!flipped));
+    };
+    flashCard.onclick = flipCard;
+    flashCard.onkeydown = event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flipCard(); }
+    };
+    const move = p => { pos = p; flipped = false; draw(); revealActiveCard(); };
     on("fk", () => { mark[k] = "know"; move(pos + 1); });
     on("fn", () => { mark[k] = "learn"; move(pos + 1); });
     on("fp", () => move(pos - 1));
