@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 330" role="img" aria-label="Long action in progress and a short event at a point during it">
-<rect width="840" height="330" rx="26" fill="#f5f8fc"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-label="Past progressive long action and short event">
+<rect width="760" height="420" rx="22" fill="#f5f8fc"/>
 <g font-family="Arial,sans-serif" fill="#17365b">
-<rect x="20" y="20" width="800" height="290" rx="18" fill="#fff" stroke="#c9dcee" stroke-width="2"/>
-<text x="420" y="61" text-anchor="middle" font-size="28" font-weight="700">Past progressive + when + simple past</text>
-<text x="420" y="99" text-anchor="middle" font-size="23" font-weight="700" fill="#2568a4">I was drinking hot chocolate</text>
-<path d="M104 165 H758 l-15-10 m15 10-15 10" fill="none" stroke="#9ab1c7" stroke-width="3" stroke-linecap="round"/>
-<path d="M130 165 H458" stroke="#2568a4" stroke-width="17" stroke-linecap="round"/>
-<path d="M458 130 V220" stroke="#cd5720" stroke-width="4" stroke-dasharray="7 6"/><circle cx="458" cy="165" r="12" stroke="#fff" stroke-width="3" fill="#cd5720"/>
-<text x="294" y="126" text-anchor="middle" font-size="18">long action in progress</text>
-<rect x="287" y="223" width="342" height="47" rx="12" fill="#fff2e7" stroke="#eaa477"/>
-<text x="458" y="243" text-anchor="middle" font-size="20" fill="#a94418" font-weight="700">when I burned my hand!</text>
-<text x="458" y="263" text-anchor="middle" font-size="17" fill="#a94418">short event at that moment</text>
-<text x="105" y="191" text-anchor="middle" font-size="18">Past</text>
+<rect x="12" y="12" width="736" height="396" rx="18" fill="#fff" stroke="#c9dcee" stroke-width="2"/>
+<text x="380" y="51" text-anchor="middle" font-size="28" font-weight="700">Past progressive + when + simple past</text>
+<text x="380" y="104" text-anchor="middle" font-size="30" font-weight="700" fill="#2568a4">I was drinking hot chocolate</text>
+<text x="380" y="142" text-anchor="middle" font-size="24">long action in progress</text>
+<path d="M78 213 H694 l-16-11 m16 11-16 11" fill="none" stroke="#9ab1c7" stroke-width="4" stroke-linecap="round"/>
+<path d="M112 213 H505" stroke="#2568a4" stroke-width="17" stroke-linecap="round"/>
+<path d="M505 173 V281" stroke="#cd5720" stroke-width="5" stroke-dasharray="8 7"/><circle cx="505" cy="213" r="14" stroke="#fff" stroke-width="3" fill="#cd5720"/>
+<text x="82" y="250" text-anchor="middle" font-size="25">Past</text>
+<rect x="234" y="281" width="470" height="103" rx="16" fill="#fff2e7" stroke="#eaa477" stroke-width="2"/>
+<text x="469" y="321" text-anchor="middle" font-size="30" font-weight="700" fill="#a94418">when I burned my hand!</text>
+<text x="469" y="359" text-anchor="middle" font-size="24" fill="#a94418">short event at that moment</text>
 </g></svg>
