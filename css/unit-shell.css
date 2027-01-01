@@ -77,3 +77,29 @@
   .unit-wrap .word-card .wpic { order: -1; }
   .unit-wrap .picture-gallery img.limg { max-height: 45vh; }
 }
+
+/* Compact short-laptop lesson framing: keep full text, cards and originals accessible. */
+@media (min-width:900px) and (max-height:820px) {
+  html .unit-wrap .unit-main .panel { padding: 13px 20px; }
+  .unit-wrap .unit-main .pathbar { gap: 6px 10px; margin-bottom: 5px; }
+  .unit-wrap .unit-main .pb-group { padding: 4px 10px; }
+  .unit-wrap .unit-main .panel-title { margin-bottom: 4px; gap: 5px; }
+  .unit-wrap .unit-main .pb-where { margin: 0 0 4px; line-height: 1.25; }
+  .unit-wrap .unit-main .backbar[aria-label="Printed pages"] { margin: 3px 0 5px; gap: 6px; align-items: center; }
+  .unit-wrap .unit-main .backbar[aria-label="Printed pages"] .backbtn { min-height: 44px; padding: 5px 12px; }
+  .unit-wrap .unit-main .backbar[aria-label="Printed pages"] .small { margin: 0; line-height: 1.2; }
+  .unit-wrap .unit-main .learn-card { padding: 12px 16px; }
+  .unit-wrap .unit-main .learn-card h3 { margin: 5px 0 6px; line-height: 1.25; }
+  .unit-wrap .unit-main .picture-gallery img.limg { max-height: min(38vh, 320px); }
+}
+@media (min-width:900px) and (max-height:820px) {
+  /* Keep the actual prompt and its picture together on a short laptop. */
+  .unit-wrap .q-body:has(.picture-gallery) .q-inst { order: -2; }
+  .unit-wrap .q-body:has(.picture-gallery) .q-ask { order: -1; }
+  .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg { max-height: min(31vh, 280px); }
+}
+@media (min-width:900px) and (max-height:820px) {
+  .unit-wrap .q-body:has(.picture-gallery) { padding: 12px 16px; gap: 8px; }
+  .unit-wrap .q-body:has(.picture-gallery) .q-ask { padding: 8px 12px; }
+  .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg { max-height: min(30vh, 270px); }
+}
