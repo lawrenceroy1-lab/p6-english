@@ -84,6 +84,12 @@ function cardGallery(item, alt, cls) {
   return `<figure class="picture-gallery"><a class="picture-hero" href="${esc(hero.src)}" target="_blank" rel="noopener" aria-label="${esc(thaiOn() ? "Open full-size picture / เปิดภาพขนาดเต็ม" : "Open full-size picture")}">${img(hero.src, hero.alt, cls)}</a>${cls === "limg" ? `<span class="picture-zoom-note">${U("Tap picture to enlarge", "แตะภาพเพื่อขยาย")}</span>` : ""}${item.aiIllustration ? `<figcaption class="picture-zoom-note">${U("Illustrative scene made with AI", "ภาพประกอบสร้างด้วย AI")}</figcaption>` : ""}${item.imageCaption ? `<figcaption class="picture-zoom-note">${U(esc(item.imageCaption),esc(item.imageCaptionTh || ""))}</figcaption>` : ""}${item.imageCredit && item.imageCreditUrl && item.imageLicenseUrl ? `<figcaption class="picture-zoom-note"><a href="${esc(item.imageCreditUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.imageCredit)}</a> · <a href="${esc(item.imageLicenseUrl)}" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · ${U("Resized for the lesson", "ปรับขนาดสำหรับบทเรียน")}</figcaption>` : ""}${tiles.length ? `<div class="picture-tiles">${tiles.map(t => `<a href="${esc(t.src)}" target="_blank" rel="noopener">${img(t.src, t.alt, "gallery-thumb")}</a>`).join("")}</div>` : ""}</figure>`;
 }
 
+function referenceChart(item) {
+  if (Array.isArray(item.referenceTable)) return `<section class="reference-chart" aria-label="${esc(U("Printed blank chart", "ตารางว่างจากหนังสือ"))}"><h3>${U("Printed blank chart", "ตารางว่างจากหนังสือ")}</h3><p class="reference-swipe">${U("Swipe sideways to see all columns.", "เลื่อนไปด้านข้างเพื่อดูทุกคอลัมน์")}</p><div class="tscroll reference-table-scroll" tabindex="0"><table class="t reference-table">${item.referenceTable.map((row,i)=>`<tr>${row.map((cell,j)=>i===0?`<th scope="col">${tb(esc(cell))}</th>`:j===0?`<th scope="row">${esc(cell)}</th>`:`<td>${cell?tb(esc(cell)):'<span class="blank-cell" aria-label="Blank"></span>'}</td>`).join("")}</tr>`).join("")}</table></div></section>`;
+  if (!Array.isArray(item.referenceGroups)) return "";
+  return `<section class="reference-chart" aria-label="${esc(U("Reference chart", "ตารางอ้างอิง"))}"><h3>${U("Reference chart", "ตารางอ้างอิง")}</h3><div class="reference-chart-grid">${item.referenceGroups.map(g=>`<div class="reference-group"><h4>${tb(esc(g[0]))}</h4><ul>${g.slice(1).map(p=>`<li>${tb(esc(p))}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
+}
+
 // ---------- Load ----------
 fetch(`content/unit${UNIT_ID}.json`, { cache: "no-cache" })
   .then(r => { if (!r.ok) throw new Error(); return r.json(); })
@@ -348,10 +354,14 @@ function actList() { return ACTS.filter(a => a.has(DATA.sections[secIdx])); }
 function revealActiveCard() {
   const main = view(), bar = document.querySelector(".topbar");
   const card = main.querySelector(".learn-card, .word-card, .q-card, .flash-area") || main.querySelector(".panel:has(.quiz-picture), .panel:has(.match-grid)");
-  if (!card || !card.querySelector(".lesson-picture")) return;
+  if (!card) return;
   const place = () => {
     if (!card.isConnected) return;
-    const top = Math.max(0, card.getBoundingClientRect().top + scrollY - (bar?.getBoundingClientRect().height || 0) - 12);
+    const barHeight = bar?.getBoundingClientRect().height || 0;
+    const rect = card.getBoundingClientRect();
+    // Image cards start with the visual; text-only navigation must also recover a clipped heading.
+    if (!card.querySelector(".lesson-picture, .q-pic svg") && rect.top >= barHeight && rect.top < innerHeight - 120) return;
+    const top = Math.max(0, rect.top + scrollY - barHeight - 12);
     window.scrollTo({top, behavior:"instant"});
   };
   place(); requestAnimationFrame(place);
@@ -464,6 +474,7 @@ function Learn(sec) {
         ${cardGallery(c, c.imageAlt || c.title, "limg")}
         ${(c.lines || []).map(l => `<p>${tb(l)}</p>`).join("")}
         ${c.table ? `<div class="tscroll"><table class="t">${c.table.map((r, k) => `<tr>${r.map(x => k === 0 ? `<th>${x}</th>` : `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>` : ""}
+        ${referenceChart(c)}
         ${c.examples ? `<div class="exlist">${c.examples.map(x => `<div class="exline">${sayBtns(x)}<span>${tb(x)}</span></div>`).join("")}</div>` : ""}
         ${c.note ? `<div class="hint-box">💡 ${tb(c.note)}</div>` : ""}
       </div>
@@ -537,6 +548,7 @@ function Exercises(sec, which) {
           ${Array.isArray(q.imageChoices) ? `<ol type="a" class="image-choice-list" aria-label="${esc(U("Sentence choices", "ตัวเลือกประโยค"))}">${q.imageChoices.map(t => `<li>${tb(t)}</li>`).join("")}</ol>` : ""}
           ${q.box ? `<div class="wordbox"><b class="wb-label">${U("Word box", "กล่องคำ")}</b>${q.box.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
           <div class="q-ask"><div class="q-text">${q.say !== false ? sayBtns(q.q) : ""} ${tb(q.q)}</div></div>
+          ${referenceChart(q)}
           ${choices}
           ${cls ? `<div class="class-box">🎧 ${tb(q.classNote || "Do this in class with the audio and T. Roy.")}</div>` : ""}
           ${hint && q.hint ? `<div class="hint-box">💡 ${tb(q.hint)}</div>` : ""}
@@ -559,7 +571,7 @@ function Exercises(sec, which) {
     onJump(k => { i = k; reset(); });
     wireNextAct();
   }
-  function reset() { shown = 0; hint = false; ans = false; picked = -1; if (window.DrawPad) DrawPad.clear(); draw(); if (qs[i]?.img) revealActiveCard(); }
+  function reset() { shown = 0; hint = false; ans = false; picked = -1; if (window.DrawPad) DrawPad.clear(); draw(); revealActiveCard(); }
   draw();
 }
 
