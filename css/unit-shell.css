@@ -126,3 +126,8 @@
 @media (min-width:900px) and (max-height:820px) {
   .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg[src$="p3-273-hotel-pool.webp"] { max-height: min(25vh, 220px); }
 }
+
+/* Workbook p40 measurement prompt has a long bilingual instruction; keep the full source-matched diagram in view. */
+@media (min-width:900px) and (max-height:820px) {
+  .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg[src$="p2-249-bmx-boy-measurements.svg"] { max-height: min(26vh, 225px); }
+}
