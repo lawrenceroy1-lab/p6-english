@@ -295,7 +295,13 @@ function renderTabs() {
           const link = `#b=${book}&p=${p}` + (target.activity === "learn" ? `&a=learn&c=${Math.max(index, 0)}` : `&k=${Math.max(index, 0)}`);
           return `<a class="menu-page" href="${link}" data-page="${p}" data-book="${book}" aria-current="false">${U("Page " + p, "หน้า " + p)}</a>`;
         }).join("") : "";
-      return `<div class="menu-topic"><button class="pstep ${on ? "on" : ""}" data-k="${k}" aria-current="${on ? "step" : "false"}"><span class="pname">${esc(name)}</span>${extra ? `<span class="ppg">${esc(extra)}</span>` : ""}</button>${pageRows ? `<div class="menu-pages">${pageRows}</div>` : ""}</div>`;
+      const topicSteps = PATH.map((part, index) => ({part, index})).filter(({part}) => part.g === g && part.s === si);
+      const activities = on && topicSteps.length > 1 ? topicSteps.map(({part, index}) => {
+        const selected = part.a === act;
+        const label = part.a === "learn" ? U("Learn", "เรียนรู้") : U("Exercises", "แบบฝึกหัด");
+        return `<button type="button" class="pactivity ${selected ? "on" : ""}" data-k="${index}" aria-current="${selected ? "step" : "false"}">${label}</button>`;
+      }).join("") : "";
+      return `<div class="menu-topic"><button class="pstep ${on ? "on" : ""}" data-k="${k}" aria-current="${on ? "step" : "false"}"><span class="pname">${esc(name)}</span>${extra ? `<span class="ppg">${esc(extra)}</span>` : ""}</button>${activities ? `<div class="menu-activities" aria-label="${esc(thaiOn() ? "Lesson activities / กิจกรรมบทเรียน" : "Lesson activities")}">${activities}</div>` : ""}${pageRows ? `<div class="menu-pages">${pageRows}</div>` : ""}</div>`;
     }).join("");
     const open = curG === g || (!curG && n === 0);
     return `<details class="pgroup g-${g}" ${open ? "open" : ""}><summary>${menuIcon(g)}<span class="pgname">${U(L.en, L.th)}</span></summary><div class="pitems">${rows}</div></details>`;
@@ -314,7 +320,7 @@ function renderTabs() {
   const nav = document.getElementById("tabs");
   nav.innerHTML = html;
   nav.querySelectorAll(".menu-page").forEach(a => a.onclick = e => { if (!leaveOk()) e.preventDefault(); });
-  nav.querySelectorAll(".pstep").forEach(b => b.onclick = () => { if (!leaveOk()) return; goStep(+b.dataset.k); });
+  nav.querySelectorAll(".pstep, .pactivity").forEach(b => b.onclick = () => { if (!leaveOk()) return; goStep(+b.dataset.k); });
   nav.querySelectorAll(".pgame[data-m]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = b.dataset.m; renderTabs(); go(); });
   nav.querySelectorAll(".pgame[data-a]").forEach(b => b.onclick = () => { if (!leaveOk()) return; mode = ""; act = b.dataset.a; renderTabs(); go(); });
   const acts = document.getElementById("acts");

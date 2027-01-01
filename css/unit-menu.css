@@ -120,3 +120,19 @@
 .unit-wrap .unit-side .bp-group:not([open]) > .bp-h::after { transform: rotate(-45deg); }
 .unit-wrap .unit-side .unitbar { display: flex !important; flex-direction: column; gap: 2px; }
 .unit-wrap .unit-side .unitbar .ubtn { flex: 0 0 auto; width: 100%; }
+
+/* A selected topic exposes both lesson activities instead of hiding exercises behind the last Learn card. */
+.unit-wrap .unit-side .menu-activities {
+  display: grid; gap: 3px; margin: 3px 0 5px 15px;
+  padding-left: 7px; border-left: 1px solid var(--card-line, rgba(128,128,128,.25));
+}
+.unit-wrap .unit-side .pactivity {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px; width: 100%;
+  min-height: 44px; padding: 7px 10px; text-align: left; border: 0;
+  border-radius: 10px; background: transparent; color: var(--menu-text, inherit);
+  font: inherit; font-size: .82em; font-weight: 700; cursor: pointer;
+}
+.unit-wrap .unit-side .pactivity:hover { background: var(--menu-hover); }
+.unit-wrap .unit-side .pactivity.on { background: var(--menu-active); }
+.unit-wrap .unit-side .pactivity .th { color: var(--menu-muted); font-size: .78em; margin: 0; }
+.unit-wrap .unit-side .pactivity:focus-visible { outline: 2px solid var(--menu-text, currentColor); outline-offset: -2px; }
