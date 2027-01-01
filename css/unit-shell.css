@@ -121,3 +121,8 @@
 @media (min-width:900px) and (max-width:1199px) {
   .unit-wrap .word-card:has(img[src$="recipe-card-v2.webp"]) { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
 }
+
+/* Workbook p64: the long bilingual hotel prompt needs a little extra room above its main photo. */
+@media (min-width:900px) and (max-height:820px) {
+  .unit-wrap .q-body:has(.picture-gallery) .picture-gallery img.limg[src$="p3-273-hotel-pool.webp"] { max-height: min(25vh, 220px); }
+}
