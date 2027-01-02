@@ -222,3 +222,14 @@
 
 /* Keep the sticky unit header opaque when a card is aligned beneath it. */
 html[data-subject="english"] .topbar { background: linear-gradient(180deg, #0c1636, #0a132e) !important; }
+
+/* Intro screens only: retain every test rule, fit an ordinary phone viewport and align the first CTA. */
+@media (max-width: 699px) {
+  .unit-wrap .panel:has(#pStart), .unit-wrap .panel:has(#tStart) { padding: 14px 16px; }
+  .unit-wrap .panel:has(#pStart) > p:not(.small), .unit-wrap .panel:has(#tStart) > p:not(.small),
+  .unit-wrap .panel:has(#tStart) .rules { font-size: 1rem; line-height: 1.35; }
+  .unit-wrap .panel:has(#tStart) .rules { margin: 10px 0; padding-left: 22px; }
+  .unit-wrap .panel:has(#tStart) .rules li { margin: 3px 0; }
+  .unit-wrap .panel:has(#pStart) .btnrow, .unit-wrap .panel:has(#tStart) .btnrow { margin-top: 10px; }
+  .unit-wrap .panel:has(#pStart) .bigbtn, .unit-wrap .panel:has(#tStart) .bigbtn { min-height: 44px; }
+}

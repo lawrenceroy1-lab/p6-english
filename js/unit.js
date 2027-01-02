@@ -371,10 +371,12 @@ function revealActiveCard() {
 // Menu clicks can retain a previous scroll position. Align only activity entry screens,
 // not quiz/test responses, so the title and first prompt or Start button are immediately visible.
 function revealGameEntry() {
-  if (mode || !["speak", "spell", "sort", "build", "quiz"].includes(act)) return;
+  const entry = mode === "practice" ? "#pStart" : mode === "test" ? "#tStart" :
+    !mode ? {speak:".speak-card", spell:"#spS", sort:"#soS", build:"#bSt", quiz:"#qs"}[act] : null;
+  if (!entry) return;
   const panel = view().querySelector(".panel"), bar = document.querySelector(".topbar");
   const title = panel?.querySelector(".panel-title");
-  const control = panel?.querySelector({speak:".speak-card", spell:"#spS", sort:"#soS", build:"#bSt", quiz:"#qs"}[act]);
+  const control = panel?.querySelector(entry);
   if (!panel || !title || !control) return;
   const place = () => {
     if (!panel.isConnected || !control.isConnected) return;

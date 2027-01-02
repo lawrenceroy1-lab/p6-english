@@ -14,7 +14,7 @@
   button.addEventListener("click", () => show(menu.hidden));
   menu.addEventListener("click", e => {
     if (!narrow.matches || !e.target.closest) return;
-    const target = e.target.closest(".pstep,.menu-page,.tab,[data-bp],.act,.pgame[data-m],.pgame[data-a],.ubtn[data-m]");
+    const target = e.target.closest(".pstep,.pactivity,.menu-page,.tab,[data-bp],.act,.pgame[data-m],.pgame[data-a],.ubtn[data-m]");
     // Close only when a lesson/question is chosen, not when opening groups or toggling Thai.
     if (target) show(false);
   });

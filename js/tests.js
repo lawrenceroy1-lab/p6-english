@@ -59,6 +59,8 @@ async function Practice() {
       <p class="pill">You have practised <b>${seen.length}</b> of <b>${bank.length}</b> questions.</p>
       ${fixList().length ? `<p class="pill fixpill">🔁 ${U(`You have <b>${fixList().length}</b> question${fixList().length > 1 ? "s" : ""} to fix. They leave this list when you get them right.`, `มี <b>${fixList().length}</b> ข้อที่ต้องแก้ ข้อจะหายไปเมื่อตอบถูก`)}</p>` : ""}
       <div class="btnrow">${fixList().length ? `<button class="bigbtn orange" id="pFix">${U(`🔁 Fix my mistakes (${Math.min(fixList().length, PRACTICE_N)})`, "แก้ข้อที่ผิด")}</button>` : ""}<button class="bigbtn green" id="pStart">Start ${PRACTICE_N} questions ▶</button></div></div>`;
+    // Align the async intro after the contents drawer has closed, without starting a round.
+    if (typeof revealGameEntry === "function") revealGameEntry();
     document.getElementById("pStart").onclick = () => start(pickRound());
     const fx = document.getElementById("pFix");
     if (fx) fx.onclick = () => start(shuffle(fixList().map(id => bank[id])).slice(0, PRACTICE_N));
@@ -185,6 +187,8 @@ async function UnitTest() {
       ${s ? `<p>Taking the test as <b>${esc(s.name)}</b> (${esc(s.cls)})</p>` : ""}
       ${best ? `<p class="pill">🏅 Your best: <b>${best.score} / ${best.total}</b> in ${fmtTime(best.time)}</p>` : ""}
       <div class="btnrow"><button class="bigbtn green" id="tStart">Start the test ▶</button></div></div>`;
+    // Align the async intro after the contents drawer has closed, without starting a test.
+    if (typeof revealGameEntry === "function") revealGameEntry();
     document.getElementById("tStart").onclick = () => {
       if (!getStudent()) { askName(true); return; }
       qs = shuffle(bank).slice(0, n).map(prep);
